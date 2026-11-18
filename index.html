@@ -264,23 +264,22 @@
         </div>
       </div>
     </div>
-
     <!-- ===================================================================== -->
-    <!-- MODAL : SALLE D'ÉTUDE COLLABORATIVE                                   -->
+    <!-- MODAL : SALLE D'ÉTUDE COLLABORATIVE (VUE PARTAGÉE & UPLOAD EXTERNE)   -->
     <!-- ===================================================================== -->
     <div
       id="study-room-modal"
       class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-6 z-50"
     >
       <div
-        class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-6 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto border border-slate-200"
+        class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-6 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto border border-slate-200"
       >
         <div class="flex justify-between items-start border-b pb-4">
           <div>
             <span
               id="txt-room-badge"
               class="bg-emerald-100 text-emerald-800 text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full"
-              >Salle d'étude en direct</span
+              >Salle d'étude collaborative en direct</span
             >
             <h3
               id="room-title"
@@ -300,29 +299,60 @@
           </button>
         </div>
 
-        <!-- ADRESSE DE RENCONTRE PHYSIQUE OU VISIO -->
+        <!-- ADRESSE DE RENCONTRE -->
         <div
           class="bg-blue-50/70 border border-blue-200 p-3.5 rounded-2xl space-y-1.5"
         >
           <label
             id="txt-room-loc-label"
             class="block text-[11px] font-extrabold uppercase tracking-wider text-blue-900"
-            >📍 Adresse de rencontre (Physique ou Visioconférence)</label
+            >📍 Lieu de rencontre (Physique ou Visioconférence)</label
           >
           <input
             type="text"
             id="room-location-input"
             onblur="saveRoomLocation()"
-            placeholder="Ex: Salle 3B (Campus) ou lien Google Meet / Zoom..."
+            placeholder="Ex: Salle 3B (Campus) ou lien Google Meet..."
             class="w-full border border-blue-300 rounded-xl px-3 py-2 text-xs bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
           />
-          <p id="txt-room-loc-hint" class="text-[10px] text-blue-700">
-            Permet à la classe de savoir où se retrouver (modifiable par tous en
-            temps réel).
-          </p>
         </div>
 
-        <!-- Contrôles : Chef d'étude & Chronomètre -->
+        <!-- BAROMETRE D'ÉNERGIE DU GROUPE (NOUVEAU) -->
+        <div
+          class="bg-amber-50/60 border border-amber-200 p-3.5 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-3"
+        >
+          <div class="text-xs font-bold text-amber-900">
+            ⚡ Baromètre d'énergie du groupe :
+            <span id="energy-status" class="font-normal"
+              >Tout le monde suit bien ? Exprimez-vous !</span
+            >
+          </div>
+          <div class="flex gap-2">
+            <button
+              onclick="setEnergy('🔥')"
+              class="px-2.5 py-1 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg text-xs shadow-xs"
+              title="Je suis à fond !"
+            >
+              🔥 Top
+            </button>
+            <button
+              onclick="setEnergy('🤔')"
+              class="px-2.5 py-1 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg text-xs shadow-xs"
+              title="Besoin d'éclaircissements"
+            >
+              🤔 Un peu perdu
+            </button>
+            <button
+              onclick="setEnergy('☕')"
+              class="px-2.5 py-1 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg text-xs shadow-xs"
+              title="Fatigué / Pause"
+            >
+              ☕ Fatigue
+            </button>
+          </div>
+        </div>
+
+        <!-- Contrôles : Chef & Timer -->
         <div
           class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200"
         >
@@ -337,8 +367,9 @@
               onchange="updateRoomLeader()"
               class="w-full border border-slate-300 rounded-xl p-2.5 text-xs font-bold bg-white text-slate-800 focus:ring-2 focus:ring-emerald-500"
             ></select>
-            <p id="txt-room-leader-hint" class="text-[11px] text-slate-500">
-              Oriente la session et valide l'avancement.
+            <p class="text-[11px] text-slate-500">
+              Le leader oriente, mais tous les étudiants peuvent
+              ajouter/modifier les objectifs.
             </p>
           </div>
 
@@ -376,7 +407,7 @@
           </div>
         </div>
 
-        <!-- ALERTE PAUSE 15 MIN -->
+        <!-- ALERTE PAUSE -->
         <div
           id="break-alert-banner"
           class="hidden bg-amber-50 border-2 border-amber-400 p-4 rounded-2xl space-y-3 shadow-md animate-pulse"
@@ -384,28 +415,22 @@
           <div class="flex items-start gap-3">
             <span class="text-2xl">☕</span>
             <div>
-              <h4
-                id="txt-break-title"
-                class="text-sm font-extrabold text-amber-900"
-              >
+              <h4 class="text-sm font-extrabold text-amber-900">
                 1 heure d'étude écoulée ! Pause recommandée (15 min)
               </h4>
-              <p id="txt-break-desc" class="text-xs text-amber-800 mt-0.5">
-                Souhaitez-vous valider une pause de 15 min ou continuer
-                directement ?
+              <p class="text-xs text-amber-800 mt-0.5">
+                Le groupe souhaite-t-il valider une pause ?
               </p>
             </div>
           </div>
           <div class="flex flex-wrap gap-2 justify-end">
             <button
-              id="btn-decline-break"
               onclick="declineBreak()"
               class="bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-3.5 py-2 rounded-xl text-xs font-bold transition"
             >
               Refuser
             </button>
             <button
-              id="btn-accept-break"
               onclick="acceptBreak()"
               class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-4 py-2 rounded-xl text-xs font-extrabold transition shadow-sm"
             >
@@ -414,19 +439,19 @@
           </div>
         </div>
 
-        <!-- Objectifs -->
+        <!-- OBJECTIFS & SYNTHÈSES PARTAGÉES (VISIBLES PAR TOUS EN TEMPS RÉEL) -->
         <div class="space-y-3">
           <div class="flex justify-between items-center">
             <h4
               id="txt-obj-section-title"
               class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5"
             >
-              <span>🎯</span> Objectifs d'étude & Résumés
+              <span>🎯</span> Objectifs du jour & Résumés collaboratifs
             </h4>
             <span
               id="objectives-progress"
               class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full"
-              >0 / 0</span
+              >0 / 0 validés</span
             >
           </div>
 
@@ -434,7 +459,7 @@
             <input
               type="text"
               id="new-objective-input"
-              placeholder="Ex: Maîtriser l'asynchronisme en JS..."
+              placeholder="N'importe quel étudiant peut ajouter un objectif ici..."
               class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
             <button
@@ -442,61 +467,61 @@
               onclick="addObjective()"
               class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold transition"
             >
-              + Ajouter
+              + Proposer
             </button>
           </div>
 
-          <div id="objectives-list" class="space-y-3"></div>
+          <div
+            id="objectives-list"
+            class="space-y-3 max-h-64 overflow-y-auto pr-1"
+          ></div>
         </div>
 
-        <!-- Instructions & Fichiers -->
+        <!-- INSTRUCTIONS & UPLOAD EXTERNE DE FICHIERS -->
         <div
           class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100"
         >
           <div class="space-y-2">
-            <label
-              id="txt-instr-label"
-              class="block text-xs font-extrabold text-slate-800"
-              >📋 Instructions / Notes partagées</label
+            <label class="block text-xs font-extrabold text-slate-800"
+              >📋 Notes & Consignes du groupe</label
             >
             <textarea
               id="room-instructions"
-              rows="4"
+              rows="3"
               onblur="saveRoomInstructions()"
-              placeholder="Consignes, exercices..."
+              placeholder="Notes partagées..."
               class="w-full border border-slate-200 rounded-xl p-3 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
             ></textarea>
           </div>
 
           <div class="space-y-2">
-            <label
-              id="txt-files-label"
-              class="block text-xs font-extrabold text-slate-800"
-              >📁 Fichiers & Liens</label
+            <label class="block text-xs font-extrabold text-slate-800"
+              >📁 Upload Externe (Lien Google Drive, GitHub, PDF...)</label
             >
             <div class="flex gap-1.5">
               <input
                 type="text"
                 id="file-title-input"
-                placeholder="Titre"
+                placeholder="Nom du fichier"
                 class="w-1/3 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs"
               />
               <input
-                type="text"
+                type="url"
                 id="file-url-input"
-                placeholder="Lien (Drive, PDF...)"
+                placeholder="URL externe (https://...)"
                 class="flex-1 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs"
               />
               <button
                 onclick="addSharedFile()"
                 class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold"
+                title="Lier le fichier"
               >
-                +
+                Lier
               </button>
             </div>
             <div
               id="shared-files-list"
-              class="space-y-1.5 max-h-28 overflow-y-auto pt-1"
+              class="space-y-1.5 max-h-24 overflow-y-auto pt-1"
             ></div>
           </div>
         </div>
@@ -505,12 +530,11 @@
         <div
           class="bg-indigo-50/80 p-4 rounded-2xl border border-indigo-100 flex flex-col sm:flex-row justify-between items-center gap-3"
         >
-          <div id="txt-archive-hint" class="text-xs text-indigo-950">
+          <div class="text-xs text-indigo-950">
             <strong>Fin de session ?</strong> Génère automatiquement le résumé
-            global des objectifs validés.
+            global des objectifs validés pour les archives.
           </div>
           <button
-            id="btn-finish-session"
             onclick="finishAndArchiveSession()"
             class="w-full sm:w-auto whitespace-nowrap bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs transition shadow-sm"
           >
@@ -519,7 +543,6 @@
         </div>
       </div>
     </div>
-
     <!-- MODAL MODIFICATION DISPONIBILITÉS -->
     <div
       id="edit-modal"

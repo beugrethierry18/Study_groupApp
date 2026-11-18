@@ -1,0 +1,76 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function canAccessRoom(roomId) {
+      return signedIn() && canAccessAuthenticatedRoom(roomId);
+    }
+
+    function profileHasRoom(profile, roomId) {
+      return (roomId == 'Lundi_slot_1' && profile.jours.hasAny(['Lundi']) && profile.heures.hasAny([1]))
+        || (roomId == 'Lundi_slot_2' && profile.jours.hasAny(['Lundi']) && profile.heures.hasAny([2]))
+        || (roomId == 'Lundi_slot_3' && profile.jours.hasAny(['Lundi']) && profile.heures.hasAny([3]))
+        || (roomId == 'Lundi_slot_4' && profile.jours.hasAny(['Lundi']) && profile.heures.hasAny([4]))
+        || (roomId == 'Lundi_slot_5' && profile.jours.hasAny(['Lundi']) && profile.heures.hasAny([5]))
+        || (roomId == 'Lundi_slot_6' && profile.jours.hasAny(['Lundi']) && profile.heures.hasAny([6]))
+        || (roomId == 'Mardi_slot_1' && profile.jours.hasAny(['Mardi']) && profile.heures.hasAny([1]))
+        || (roomId == 'Mardi_slot_2' && profile.jours.hasAny(['Mardi']) && profile.heures.hasAny([2]))
+        || (roomId == 'Mardi_slot_3' && profile.jours.hasAny(['Mardi']) && profile.heures.hasAny([3]))
+        || (roomId == 'Mardi_slot_4' && profile.jours.hasAny(['Mardi']) && profile.heures.hasAny([4]))
+        || (roomId == 'Mardi_slot_5' && profile.jours.hasAny(['Mardi']) && profile.heures.hasAny([5]))
+        || (roomId == 'Mardi_slot_6' && profile.jours.hasAny(['Mardi']) && profile.heures.hasAny([6]))
+        || (roomId == 'Mercredi_slot_1' && profile.jours.hasAny(['Mercredi']) && profile.heures.hasAny([1]))
+        || (roomId == 'Mercredi_slot_2' && profile.jours.hasAny(['Mercredi']) && profile.heures.hasAny([2]))
+        || (roomId == 'Mercredi_slot_3' && profile.jours.hasAny(['Mercredi']) && profile.heures.hasAny([3]))
+        || (roomId == 'Mercredi_slot_4' && profile.jours.hasAny(['Mercredi']) && profile.heures.hasAny([4]))
+        || (roomId == 'Mercredi_slot_5' && profile.jours.hasAny(['Mercredi']) && profile.heures.hasAny([5]))
+        || (roomId == 'Mercredi_slot_6' && profile.jours.hasAny(['Mercredi']) && profile.heures.hasAny([6]))
+        || (roomId == 'Jeudi_slot_1' && profile.jours.hasAny(['Jeudi']) && profile.heures.hasAny([1]))
+        || (roomId == 'Jeudi_slot_2' && profile.jours.hasAny(['Jeudi']) && profile.heures.hasAny([2]))
+        || (roomId == 'Jeudi_slot_3' && profile.jours.hasAny(['Jeudi']) && profile.heures.hasAny([3]))
+        || (roomId == 'Jeudi_slot_4' && profile.jours.hasAny(['Jeudi']) && profile.heures.hasAny([4]))
+        || (roomId == 'Jeudi_slot_5' && profile.jours.hasAny(['Jeudi']) && profile.heures.hasAny([5]))
+        || (roomId == 'Jeudi_slot_6' && profile.jours.hasAny(['Jeudi']) && profile.heures.hasAny([6]))
+        || (roomId == 'Vendredi_slot_1' && profile.jours.hasAny(['Vendredi']) && profile.heures.hasAny([1]))
+        || (roomId == 'Vendredi_slot_2' && profile.jours.hasAny(['Vendredi']) && profile.heures.hasAny([2]))
+        || (roomId == 'Vendredi_slot_3' && profile.jours.hasAny(['Vendredi']) && profile.heures.hasAny([3]))
+        || (roomId == 'Vendredi_slot_4' && profile.jours.hasAny(['Vendredi']) && profile.heures.hasAny([4]))
+        || (roomId == 'Vendredi_slot_5' && profile.jours.hasAny(['Vendredi']) && profile.heures.hasAny([5]))
+        || (roomId == 'Vendredi_slot_6' && profile.jours.hasAny(['Vendredi']) && profile.heures.hasAny([6]))
+        || (roomId == 'Samedi_slot_1' && profile.jours.hasAny(['Samedi']) && profile.heures.hasAny([1]))
+        || (roomId == 'Samedi_slot_2' && profile.jours.hasAny(['Samedi']) && profile.heures.hasAny([2]))
+        || (roomId == 'Samedi_slot_3' && profile.jours.hasAny(['Samedi']) && profile.heures.hasAny([3]))
+        || (roomId == 'Samedi_slot_4' && profile.jours.hasAny(['Samedi']) && profile.heures.hasAny([4]))
+        || (roomId == 'Samedi_slot_5' && profile.jours.hasAny(['Samedi']) && profile.heures.hasAny([5]))
+        || (roomId == 'Samedi_slot_6' && profile.jours.hasAny(['Samedi']) && profile.heures.hasAny([6]))
+        || (roomId == 'Dimanche_slot_1' && profile.jours.hasAny(['Dimanche']) && profile.heures.hasAny([1]))
+        || (roomId == 'Dimanche_slot_2' && profile.jours.hasAny(['Dimanche']) && profile.heures.hasAny([2]))
+        || (roomId == 'Dimanche_slot_3' && profile.jours.hasAny(['Dimanche']) && profile.heures.hasAny([3]))
+        || (roomId == 'Dimanche_slot_4' && profile.jours.hasAny(['Dimanche']) && profile.heures.hasAny([4]))
+        || (roomId == 'Dimanche_slot_5' && profile.jours.hasAny(['Dimanche']) && profile.heures.hasAny([5]))
+        || (roomId == 'Dimanche_slot_6' && profile.jours.hasAny(['Dimanche']) && profile.heures.hasAny([6]));
+    }
+
+    function canAccessAuthenticatedRoom(roomId) {
+      let binding = firestore.get(
+        /databases/(default)/documents/user_bindings/$(request.auth.uid)
+      ).data;
+      let profile = firestore.get(
+        /databases/(default)/documents/etudiants/$(binding.profileId)
+      ).data;
+      return binding.email == request.auth.token.email
+        && request.auth.token.email_verified == true
+        && (binding.isAdmin == true || profileHasRoom(profile, roomId));
+    }
+
+    match /study_rooms/{roomId}/{fileName} {
+      allow read: if canAccessRoom(roomId);
+      allow create, update: if canAccessRoom(roomId)
+        && request.resource.size <= 25 * 1024 * 1024;
+      allow delete: if canAccessRoom(roomId);
+    }
+  }
+}

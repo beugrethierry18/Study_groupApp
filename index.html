@@ -8,7 +8,47 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body class="h-full text-slate-800 antialiased flex flex-col justify-between">
-    <div class="max-w-4xl w-full mx-auto px-4 py-6 flex-grow space-y-6">
+    <section
+      id="auth-gate"
+      class="max-w-md w-full mx-auto my-auto px-4 py-8"
+      aria-labelledby="txt-auth-title"
+    >
+      <form
+        id="auth-form"
+        class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4"
+      >
+        <h1 id="txt-auth-title" class="text-xl font-extrabold text-slate-900">
+          Accéder à mon portail
+        </h1>
+        <p id="txt-auth-description" class="text-sm text-slate-600">
+          Connectez-vous avec l’adresse email approuvée pour votre profil.
+        </p>
+        <label
+          id="txt-auth-email-label"
+          for="auth-email"
+          class="block text-xs font-bold uppercase text-slate-500"
+          >Adresse email</label
+        >
+        <input
+          id="auth-email"
+          type="email"
+          autocomplete="email"
+          required
+          class="w-full border border-slate-200 rounded-xl p-3 text-sm"
+          placeholder="vous@exemple.com"
+        />
+        <button
+          id="btn-auth-send-link"
+          type="submit"
+          class="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-3 rounded-xl font-bold text-sm"
+        >
+          Recevoir un lien de connexion
+        </button>
+        <p id="auth-status" class="text-sm text-slate-600" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <div id="app-shell" class="hidden max-w-4xl w-full mx-auto px-4 py-6 flex-grow space-y-6">
       <!-- En-tête Slack & Infos -->
       <header
         class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4"
@@ -43,6 +83,15 @@
           </div>
           <!-- Sélecteur de langue -->
           <div class="flex items-center gap-2">
+            <span id="current-user-label" class="text-xs text-slate-600"></span>
+            <button
+              id="btn-auth-sign-out"
+              type="button"
+              onclick="logout()"
+              class="text-xs font-bold text-slate-600 underline"
+            >
+              Se déconnecter
+            </button>
             <button
               onclick="changeLang('fr')"
               id="btn-fr"
@@ -67,7 +116,7 @@
             >class CreneauEtude</code
           >
           • Superviseuse :
-          <strong class="text-slate-700">Salomé (Admin)</strong>
+          <strong class="text-slate-700">Saloumeh (Admin)</strong>
         </p>
 
         <!-- Boutons d'action rapides centrés -->
@@ -180,7 +229,6 @@
               <input
                 type="checkbox"
                 id="filter-empty"
-                checked
                 onchange="renderApp()"
                 class="rounded text-emerald-600"
               />
@@ -290,6 +338,13 @@
             <p id="room-participants" class="text-xs text-slate-500 mt-0.5">
               Participants : ...
             </p>
+            <label
+              id="txt-room-profile"
+              class="block text-[11px] font-semibold text-slate-600 mt-2"
+            >
+              <span id="txt-room-profile-label">Mon profil dans cette salle</span>
+              <span id="room-current-user" class="ml-1 font-bold"></span>
+            </label>
           </div>
           <button
             onclick="closeStudyRoom()"
@@ -317,39 +372,20 @@
           />
         </div>
 
-        <!-- BAROMETRE D'ÉNERGIE DU GROUPE (NOUVEAU) -->
-        <div
-          class="bg-amber-50/60 border border-amber-200 p-3.5 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-3"
-        >
-          <div class="text-xs font-bold text-amber-900">
-            ⚡ Baromètre d'énergie du groupe :
-            <span id="energy-status" class="font-normal"
-              >Tout le monde suit bien ? Exprimez-vous !</span
-            >
-          </div>
-          <div class="flex gap-2">
-            <button
-              onclick="setEnergy('🔥')"
-              class="px-2.5 py-1 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg text-xs shadow-xs"
-              title="Je suis à fond !"
-            >
-              🔥 Top
-            </button>
-            <button
-              onclick="setEnergy('🤔')"
-              class="px-2.5 py-1 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg text-xs shadow-xs"
-              title="Besoin d'éclaircissements"
-            >
-              🤔 Un peu perdu
-            </button>
-            <button
-              onclick="setEnergy('☕')"
-              class="px-2.5 py-1 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg text-xs shadow-xs"
-              title="Fatigué / Pause"
-            >
-              ☕ Fatigue
-            </button>
-          </div>
+        <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl space-y-1.5">
+          <label
+            id="txt-room-instructions-label"
+            for="room-instructions"
+            class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700"
+            >📝 Instructions de la séance</label
+          >
+          <textarea
+            id="room-instructions"
+            onblur="saveRoomInstructions()"
+            rows="2"
+            placeholder="Notes ou consignes pour le groupe..."
+            class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          ></textarea>
         </div>
 
         <!-- Contrôles : Chef & Timer -->
@@ -367,9 +403,21 @@
               onchange="updateRoomLeader()"
               class="w-full border border-slate-300 rounded-xl p-2.5 text-xs font-bold bg-white text-slate-800 focus:ring-2 focus:ring-emerald-500"
             ></select>
-            <p class="text-[11px] text-slate-500">
-              Le leader oriente, mais tous les étudiants peuvent
-              ajouter/modifier les objectifs.
+            <label
+              for="room-deputy-select"
+              id="txt-room-deputy-label"
+              class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mt-2"
+              >Sous-chef d'étude</label
+            >
+            <select
+              id="room-deputy-select"
+              onchange="updateRoomDeputy()"
+              class="w-full border border-slate-300 rounded-xl p-2.5 text-xs font-bold bg-white text-slate-800 focus:ring-2 focus:ring-emerald-500"
+            ></select>
+            <p id="txt-room-role-help" class="text-[11px] text-slate-500">
+              Tous les étudiants peuvent choisir le chef et le sous-chef avant
+              le démarrage. Ensuite, seuls les chefs peuvent modifier ces rôles
+              et gérer la salle.
             </p>
           </div>
 
@@ -397,11 +445,11 @@
                 ▶ Démarrer
               </button>
               <button
-                id="btn-test-break"
-                onclick="triggerBreakPrompt()"
+                id="btn-manual-break"
+                onclick="startManualBreak()"
                 class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-semibold py-1.5 px-2.5 rounded-lg text-[11px] transition"
               >
-                ⏰ Test Pause 1h
+                ☕ Décider une pause
               </button>
             </div>
           </div>
@@ -415,10 +463,10 @@
           <div class="flex items-start gap-3">
             <span class="text-2xl">☕</span>
             <div>
-              <h4 class="text-sm font-extrabold text-amber-900">
-                1 heure d'étude écoulée ! Pause recommandée (15 min)
+              <h4 id="txt-break-title" class="text-sm font-extrabold text-amber-900">
+              1 heure d'étude écoulée ! Le chef peut annoncer une pause.
               </h4>
-              <p class="text-xs text-amber-800 mt-0.5">
+              <p id="txt-break-question" class="text-xs text-amber-800 mt-0.5">
                 Le groupe souhaite-t-il valider une pause ?
               </p>
             </div>
@@ -426,15 +474,17 @@
           <div class="flex flex-wrap gap-2 justify-end">
             <button
               onclick="declineBreak()"
+              id="btn-break-decline"
               class="bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 px-3.5 py-2 rounded-xl text-xs font-bold transition"
             >
               Refuser
             </button>
             <button
               onclick="acceptBreak()"
+              id="btn-break-accept"
               class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-4 py-2 rounded-xl text-xs font-extrabold transition shadow-sm"
             >
-              Valider la pause (15 min)
+              Annoncer la pause (10 s)
             </button>
           </div>
         </div>
@@ -455,11 +505,11 @@
             >
           </div>
 
-          <div class="flex gap-2">
+          <div id="objective-editor-controls" class="flex gap-2">
             <input
               type="text"
               id="new-objective-input"
-              placeholder="N'importe quel étudiant peut ajouter un objectif ici..."
+              placeholder="Proposer un objectif au groupe…"
               class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
             <button
@@ -477,64 +527,139 @@
           ></div>
         </div>
 
-        <!-- INSTRUCTIONS & UPLOAD EXTERNE DE FICHIERS -->
+        <!-- BAROMETRE D'ÉNERGIE DU GROUPE -->
         <div
-          class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100"
+          class="bg-amber-50/60 border border-amber-200 p-3.5 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-3"
         >
-          <div class="space-y-2">
-            <label class="block text-xs font-extrabold text-slate-800"
-              >📋 Notes & Consignes du groupe</label
+          <div class="text-xs font-bold text-amber-900">
+            <span id="txt-energy-title">⚡ Baromètre d'énergie du groupe :</span>
+            <span id="energy-status" class="font-normal"
+              >🔥 0 • 🤔 0 • ☕ 0 étudiants fatigués</span
             >
-            <textarea
-              id="room-instructions"
-              rows="3"
-              onblur="saveRoomInstructions()"
-              placeholder="Notes partagées..."
-              class="w-full border border-slate-200 rounded-xl p-3 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            ></textarea>
           </div>
-
-          <div class="space-y-2">
-            <label class="block text-xs font-extrabold text-slate-800"
-              >📁 Upload Externe (Lien Google Drive, GitHub, PDF...)</label
+          <div id="energy-buttons" class="flex gap-2">
+            <button
+              onclick="setEnergy('🔥')"
+              id="btn-energy-top"
+              class="px-2.5 py-1 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg text-xs shadow-xs"
+              title="Je suis à fond !"
             >
+              🔥 Top
+            </button>
+            <button
+              onclick="setEnergy('🤔')"
+              id="btn-energy-confused"
+              class="px-2.5 py-1 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg text-xs shadow-xs"
+              title="Besoin d'éclaircissements"
+            >
+              🤔 Un peu perdu
+            </button>
+            <button
+              onclick="setEnergy('☕')"
+              id="btn-energy-tired"
+              class="px-2.5 py-1 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg text-xs shadow-xs"
+              title="Fatigué / Pause"
+            >
+              ☕ Fatigue
+            </button>
+          </div>
+          <p
+            id="room-break-status"
+            role="status"
+            aria-live="assertive"
+            class="hidden w-full text-center text-xs font-bold text-amber-900 bg-amber-100 rounded-lg px-3 py-2"
+          ></p>
+        </div>
+
+        <div class="space-y-2 bg-amber-50/60 border border-amber-100 p-4 rounded-2xl">
+          <h4 id="txt-concern-title" class="text-sm font-extrabold text-slate-900">
+            💬 Préoccupations de la classe
+          </h4>
+          <form onsubmit="addConcern(event)" class="flex flex-col sm:flex-row gap-2">
+            <textarea
+              id="concern-input"
+              rows="2"
+              maxlength="1000"
+              placeholder="Écrivez une préoccupation ou une difficulté…"
+              class="flex-1 border border-amber-200 rounded-xl px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+            ></textarea>
+            <button
+              id="btn-add-concern"
+              type="submit"
+              class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-xs font-bold"
+            >
+              Publier
+            </button>
+          </form>
+          <p id="concern-identity-hint" class="hidden text-[11px] text-amber-800">
+            <span id="txt-concern-identity-hint">Choisissez votre profil d'étudiant dans la salle pour publier.</span>
+          </p>
+          <div id="concerns-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
+        </div>
+
+        <!-- INSTRUCTIONS & UPLOAD EXTERNE DE FICHIERS -->
+        <div class="space-y-2">
+          <label id="txt-files-title" class="block text-xs font-extrabold text-slate-800"
+            >📁 Partage de Fichiers (PC ou Lien externe)</label
+          >
+          <div
+            class="space-y-2 bg-slate-50 p-3 rounded-2xl border border-slate-200"
+          >
+            <!-- Option A : Fichier depuis l'ordinateur -->
+            <div class="flex items-center gap-2">
+              <input
+                type="file"
+                id="local-file-input"
+                class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
+              />
+            </div>
+            <div id="txt-file-link-hint" class="text-[10px] text-slate-400 italic">
+              Ou via un lien direct ci-dessous :
+            </div>
+            <!-- Option B : Lien URL externe -->
             <div class="flex gap-1.5">
               <input
                 type="text"
                 id="file-title-input"
-                placeholder="Nom du fichier"
-                class="w-1/3 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs"
+                placeholder="Nom du fichier / lien"
+                class="w-1/3 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white"
               />
               <input
                 type="url"
                 id="file-url-input"
-                placeholder="URL externe (https://...)"
-                class="flex-1 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs"
+                placeholder="https://..."
+                class="flex-1 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs bg-white"
               />
               <button
                 onclick="addSharedFile()"
-                class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold"
-                title="Lier le fichier"
+                class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow-xs"
               >
-                Lier
+                Ajouter
               </button>
             </div>
-            <div
-              id="shared-files-list"
-              class="space-y-1.5 max-h-24 overflow-y-auto pt-1"
-            ></div>
           </div>
+          <div
+            id="shared-files-list"
+            class="space-y-1.5 max-h-24 overflow-y-auto pt-1"
+          ></div>
         </div>
-
         <!-- Clôture -->
         <div
           class="bg-indigo-50/80 p-4 rounded-2xl border border-indigo-100 flex flex-col sm:flex-row justify-between items-center gap-3"
         >
           <div class="text-xs text-indigo-950">
-            <strong>Fin de session ?</strong> Génère automatiquement le résumé
-            global des objectifs validés pour les archives.
+            <strong id="txt-session-end">Fin de session ?</strong>
+            <span id="txt-session-end-desc">Générez un résumé global des objectifs validés et archivez la séance.</span>
           </div>
           <button
+            id="btn-export-session-pdf"
+            onclick="exportSessionPdf()"
+            class="w-full sm:w-auto whitespace-nowrap bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 font-extrabold px-4 py-2.5 rounded-xl text-xs transition shadow-sm"
+          >
+            🖨️ Exporter en PDF
+          </button>
+          <button
+            id="btn-archive-session"
             onclick="finishAndArchiveSession()"
             class="w-full sm:w-auto whitespace-nowrap bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs transition shadow-sm"
           >
@@ -568,14 +693,72 @@
             <label
               id="txt-modal-profile"
               class="block text-xs font-bold uppercase text-slate-500 mb-1"
-              >Profil</label
+              >Mon profil</label
             >
-            <select
-              id="modal-student-select"
-              onchange="loadStudentChoices()"
+            <input
+              id="profile-name-input"
+              type="text"
+              maxlength="80"
+              required
               class="w-full border border-slate-200 rounded-xl p-3 text-sm font-medium bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            ></select>
+            />
           </div>
+          <section id="admin-profile-tools" class="hidden space-y-3">
+            <h4 id="txt-admin-panel-title" class="text-xs font-bold uppercase text-slate-700">
+              Administration des profils
+            </h4>
+            <div class="rounded-xl border border-blue-100 bg-blue-50/60 p-3 space-y-2">
+              <label id="txt-admin-profile-label" for="admin-profile-select" class="block text-xs font-bold text-blue-900">
+                Profil à associer
+              </label>
+              <select id="admin-profile-select" class="w-full border border-blue-200 rounded-xl px-3 py-2 text-xs bg-white"></select>
+              <input
+                type="email"
+                id="admin-email-input"
+                autocomplete="email"
+                class="w-full border border-blue-200 rounded-xl px-3 py-2 text-xs bg-white"
+                placeholder="Email vérifié du profil"
+              />
+              <button
+                id="btn-admin-allow-email"
+                type="button"
+                onclick="authorizeStudentEmail()"
+                class="bg-blue-700 hover:bg-blue-800 text-white px-3 py-2 rounded-xl text-xs font-bold"
+              >
+                Autoriser cet email
+              </button>
+            </div>
+            <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 space-y-2">
+              <label id="txt-new-student-name-label" for="new-student-name" class="block text-xs font-bold text-emerald-800">
+                Nom complet du nouvel étudiant
+              </label>
+              <input
+                type="text"
+                id="new-student-name"
+                maxlength="80"
+                class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white"
+                placeholder="Nom complet du nouvel étudiant"
+              />
+              <label id="txt-new-student-email-label" for="new-student-email" class="block text-xs font-bold text-emerald-800">
+                Email personnel vérifié
+              </label>
+              <input
+                type="email"
+                id="new-student-email"
+                autocomplete="email"
+                class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white"
+                placeholder="Email personnel vérifié"
+              />
+              <button
+                id="btn-admin-create-student"
+                type="button"
+                onclick="addStudent()"
+                class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-xl text-xs font-bold"
+              >
+                Créer et autoriser
+              </button>
+            </div>
+          </section>
           <div>
             <label
               id="txt-modal-days"
@@ -624,7 +807,7 @@
     >
       <p id="txt-footer">
         #study-group — Planificateur d'Étude Développement Web (FR / EN) • 15
-        membres • Supervision : Salomé (Admin)
+        membres • Supervision : Saloumeh (Admin)
       </p>
     </footer>
 

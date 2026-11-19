@@ -8,47 +8,7 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body class="h-full text-slate-800 antialiased flex flex-col justify-between">
-    <section
-      id="auth-gate"
-      class="max-w-md w-full mx-auto my-auto px-4 py-8"
-      aria-labelledby="txt-auth-title"
-    >
-      <form
-        id="auth-form"
-        class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4"
-      >
-        <h1 id="txt-auth-title" class="text-xl font-extrabold text-slate-900">
-          Accéder à mon portail
-        </h1>
-        <p id="txt-auth-description" class="text-sm text-slate-600">
-          Connectez-vous avec l’adresse email approuvée pour votre profil.
-        </p>
-        <label
-          id="txt-auth-email-label"
-          for="auth-email"
-          class="block text-xs font-bold uppercase text-slate-500"
-          >Adresse email</label
-        >
-        <input
-          id="auth-email"
-          type="email"
-          autocomplete="email"
-          required
-          class="w-full border border-slate-200 rounded-xl p-3 text-sm"
-          placeholder="vous@exemple.com"
-        />
-        <button
-          id="btn-auth-send-link"
-          type="submit"
-          class="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-3 rounded-xl font-bold text-sm"
-        >
-          Recevoir un lien de connexion
-        </button>
-        <p id="auth-status" class="text-sm text-slate-600" role="status" aria-live="polite"></p>
-      </form>
-    </section>
-
-    <div id="app-shell" class="hidden max-w-4xl w-full mx-auto px-4 py-6 flex-grow space-y-6">
+    <div id="app-shell" class="max-w-4xl w-full mx-auto px-4 py-6 flex-grow space-y-6">
       <!-- En-tête Slack & Infos -->
       <header
         class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4"
@@ -84,14 +44,13 @@
           <!-- Sélecteur de langue -->
           <div class="flex items-center gap-2">
             <span id="current-user-label" class="text-xs text-slate-600"></span>
-            <button
-              id="btn-auth-sign-out"
-              type="button"
-              onclick="logout()"
-              class="text-xs font-bold text-slate-600 underline"
-            >
-              Se déconnecter
-            </button>
+            <label id="txt-current-profile-label" for="current-profile-select" class="sr-only">
+              Profil actif
+            </label>
+            <select
+              id="current-profile-select"
+              class="max-w-40 border border-slate-200 rounded-lg px-2 py-1 text-xs bg-white"
+            ></select>
             <button
               onclick="changeLang('fr')"
               id="btn-fr"
@@ -214,6 +173,14 @@
             class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-sm"
           >
             Modifier / Ajouter mes disponibilités →
+          </button>
+          <button
+            id="btn-self-register"
+            type="button"
+            onclick="toggleSignupModal()"
+            class="w-full bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold py-2.5 rounded-xl text-xs transition"
+          >
+            Nouvel étudiant ? S'inscrire →
           </button>
         </div>
 
@@ -668,6 +635,82 @@
         </div>
       </div>
     </div>
+    <!-- MODAL D'INSCRIPTION ÉTUDIANTE -->
+    <div
+      id="signup-modal"
+      class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="txt-signup-title"
+    >
+      <div
+        class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-xl max-h-[90vh] overflow-y-auto"
+      >
+        <div class="flex justify-between items-center border-b pb-3">
+          <h3 id="txt-signup-title" class="text-base font-bold text-slate-900">
+            Inscription d'un étudiant
+          </h3>
+          <button
+            type="button"
+            onclick="toggleSignupModal()"
+            class="text-slate-400 hover:text-slate-600 font-bold text-lg"
+            aria-label="Fermer"
+          >
+            &times;
+          </button>
+        </div>
+        <p id="txt-signup-description" class="text-xs text-slate-600">
+          Créez votre profil et indiquez vos jours et créneaux d'étude.
+        </p>
+        <form id="signup-form" class="space-y-4">
+          <div>
+            <label
+              id="txt-signup-name-label"
+              for="signup-name"
+              class="block text-xs font-bold uppercase text-slate-500 mb-1"
+            >Nom complet</label>
+            <input
+              id="signup-name"
+              type="text"
+              maxlength="80"
+              required
+              class="w-full border border-slate-200 rounded-xl p-3 text-sm font-medium bg-slate-50"
+              placeholder="Votre nom complet"
+            />
+          </div>
+          <div>
+            <label
+              id="txt-signup-days-label"
+              class="block text-xs font-bold uppercase text-slate-500 mb-2"
+            >Jours d'étude</label>
+            <div id="signup-days-grid" class="grid grid-cols-2 gap-2 text-xs font-medium"></div>
+          </div>
+          <div>
+            <label
+              id="txt-signup-slots-label"
+              class="block text-xs font-bold uppercase text-slate-500 mb-2"
+            >Créneaux horaires</label>
+            <div id="signup-slots-grid" class="space-y-2 text-xs font-medium"></div>
+          </div>
+          <p id="txt-signup-security-note" class="text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded-xl p-3">
+            Cette inscription ne vérifie pas l'identité. Les profils peuvent être sélectionnés par toute personne ayant accès à l'application.
+          </p>
+          <div class="flex gap-3 pt-2">
+            <button
+              id="btn-signup-cancel"
+              type="button"
+              onclick="toggleSignupModal()"
+              class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold text-xs transition"
+            >Annuler</button>
+            <button
+              id="btn-signup-submit"
+              type="submit"
+              class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white py-3 rounded-xl font-bold text-xs transition"
+            >Créer mon profil</button>
+          </div>
+        </form>
+      </div>
+    </div>
     <!-- MODAL MODIFICATION DISPONIBILITÉS -->
     <div
       id="edit-modal"
@@ -707,27 +750,6 @@
             <h4 id="txt-admin-panel-title" class="text-xs font-bold uppercase text-slate-700">
               Administration des profils
             </h4>
-            <div class="rounded-xl border border-blue-100 bg-blue-50/60 p-3 space-y-2">
-              <label id="txt-admin-profile-label" for="admin-profile-select" class="block text-xs font-bold text-blue-900">
-                Profil à associer
-              </label>
-              <select id="admin-profile-select" class="w-full border border-blue-200 rounded-xl px-3 py-2 text-xs bg-white"></select>
-              <input
-                type="email"
-                id="admin-email-input"
-                autocomplete="email"
-                class="w-full border border-blue-200 rounded-xl px-3 py-2 text-xs bg-white"
-                placeholder="Email vérifié du profil"
-              />
-              <button
-                id="btn-admin-allow-email"
-                type="button"
-                onclick="authorizeStudentEmail()"
-                class="bg-blue-700 hover:bg-blue-800 text-white px-3 py-2 rounded-xl text-xs font-bold"
-              >
-                Autoriser cet email
-              </button>
-            </div>
             <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 space-y-2">
               <label id="txt-new-student-name-label" for="new-student-name" class="block text-xs font-bold text-emerald-800">
                 Nom complet du nouvel étudiant
@@ -739,23 +761,13 @@
                 class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white"
                 placeholder="Nom complet du nouvel étudiant"
               />
-              <label id="txt-new-student-email-label" for="new-student-email" class="block text-xs font-bold text-emerald-800">
-                Email personnel vérifié
-              </label>
-              <input
-                type="email"
-                id="new-student-email"
-                autocomplete="email"
-                class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs bg-white"
-                placeholder="Email personnel vérifié"
-              />
               <button
                 id="btn-admin-create-student"
                 type="button"
                 onclick="addStudent()"
                 class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-xl text-xs font-bold"
               >
-                Créer et autoriser
+                Créer le profil
               </button>
             </div>
           </section>

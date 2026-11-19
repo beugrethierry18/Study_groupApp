@@ -3,24 +3,11 @@ import {
   getFirestore,
   collection,
   doc,
-  getDoc,
-  getDocs,
   setDoc,
   addDoc,
-  query,
-  where,
-  writeBatch,
   onSnapshot,
   runTransaction,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import {
-  getAuth,
-  onAuthStateChanged,
-  sendSignInLinkToEmail,
-  isSignInWithEmailLink,
-  signInWithEmailLink,
-  signOut,
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   getStorage,
   ref,
@@ -42,7 +29,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const storage = getStorage(app);
-const auth = getAuth(app);
 
 class CreneauEtude {
   constructor(jour, heure) {
@@ -137,42 +123,34 @@ const i18n = {
 const translationCatalog = {
   fr: {
     appTitle: "Groupe d'étude",
-    authTitle: "Accéder à mon portail",
-    authDescription: "Connectez-vous avec l’adresse email approuvée pour votre profil.",
-    authEmailLabel: "Adresse email",
-    authEmailPlaceholder: "vous@exemple.com",
-    authSendLink: "Recevoir un lien de connexion",
-    authLinkSent: "Lien envoyé. Consultez votre boîte de réception pour terminer la connexion.",
-    authCompleteLink: "Confirmez votre adresse email pour terminer la connexion.",
-    authPendingApproval: "Cette adresse n’est pas encore associée à un profil. Demandez à un admin de l’approuver.",
-    authGenericError: "Connexion impossible : {error}",
-    authSignOut: "Se déconnecter",
-    authSignedInAs: "Connecté : {name}",
-    authProfileName: "Mon nom affiché",
-    authAdminPanel: "Administration des profils",
-    authAdminEmailSetup: "Les emails des administrateurs se configurent dans Firebase, pas depuis cet écran.",
-    authAdminProfile: "Profil à associer",
-    authNewStudentName: "Nom complet du nouvel étudiant",
-    authNewStudentEmail: "Email personnel vérifié",
-    authCreateStudent: "Créer et autoriser",
-    authAssignEmail: "Email vérifié du profil",
-    authSaveEmail: "Autoriser cet email",
-    authNameRequired: "Saisissez un nom.",
-    authEmailRequired: "Saisissez une adresse email valide.",
-    authEmailAlreadyAssigned: "Cette adresse email est déjà associée à un autre profil.",
-    authNameDuplicate: "Ce nom est déjà utilisé.",
-    authAdminAllowlist: "Associer une adresse email à un profil",
-    authAllowlistEmail: "Email à autoriser",
-    authAllowlistSave: "Autoriser cet email",
-    authAllowlistSaved: "Adresse autorisée pour ce profil.",
-    authSelectOwnProfile: "Mon profil",
-    authNoProfile: "Profil non disponible",
-    authAccessDenied: "Vous n’êtes pas inscrit à ce créneau.",
+    profileSelectorLabel: "Sélectionner un profil",
+    chooseProfile: "Choisir mon profil…",
+    profileActive: "Profil actif : {name}",
+    profileName: "Nom du profil",
+    signupButton: "Nouvel étudiant ? S'inscrire →",
+    signupTitle: "Inscription d'un étudiant",
+    signupDescription: "Créez votre profil et indiquez vos jours et créneaux d'étude.",
+    signupName: "Nom complet",
+    signupDays: "Jours d'étude",
+    signupSlots: "Créneaux horaires",
+    signupSecurityNote: "Cette inscription ne vérifie pas l'identité. Les profils peuvent être sélectionnés par toute personne ayant accès à l'application.",
+    signupSubmit: "Créer mon profil",
+    signupSuccess: "Profil créé. Vous pouvez maintenant participer aux classes sélectionnées.",
+    signupUnavailable: "Les profils ne sont pas encore chargés. Réessayez dans quelques secondes.",
+    signupReservedName: "Ce nom est réservé à un profil d'administration.",
+    signupError: "Impossible de créer le profil : {error}",
+    adminProfileTitle: "Administration des profils",
+    newStudentName: "Nom complet du nouvel étudiant",
+    createStudentProfile: "Créer le profil",
+    chooseProfileBeforeEdit: "Choisissez votre profil avant de modifier vos disponibilités.",
+    errorFirestoreListen: "Impossible de charger les données : {error}",
+    nameRequired: "Saisissez un nom.",
+    nameDuplicate: "Ce nom est déjà utilisé.",
     badgeWeb: "Développement Web",
     badgeLive: "Salles en direct ⚡",
     headerDesc: "Regroupement automatique via <code class=\"bg-slate-100 text-emerald-700 px-1.5 py-0.5 rounded font-mono\">class CreneauEtude</code> • Superviseuse : <strong class=\"text-slate-700\">Saloumeh (Admin)</strong>",
     quickEntry: "＋ Saisie rapide", jsClass: "&lt;/&gt; Classe JS",
-    exportSlack: "📤 Exporter Slack", refreshTitle: "Actualiser",
+    exportSlack: "📤 Slack (à configurer)", refreshTitle: "Actualiser",
     tabClasses: "1. Classes d'étude", tabMembers: "2. Membres ({count})",
     tabMatrix: "3. Matrice hebdomadaire", tabArchives: "<span>📚</span> 4. Archives",
     bannerTitle: "⚡ Salles d'étude, lieux de rencontre et objectifs",
@@ -265,7 +243,7 @@ const translationCatalog = {
     archiveNotFound: "Cette séance archivée est introuvable.",
     allowPopups: "Autorisez les fenêtres contextuelles pour imprimer le récapitulatif en PDF.",
     availabilitySaved: "Disponibilités mises à jour !",
-    studentAdded: "Profil créé et email autorisé. L’étudiant peut se connecter pour choisir ses disponibilités.",
+    studentAdded: "Profil créé et sélectionné. Renseignez ses disponibilités.",
     studentNameRequired: "Saisissez le nom du nouvel étudiant.",
     studentAlreadyExists: "Un étudiant portant ce nom existe déjà.",
     studentNameSlash: "Le nom ne peut pas contenir le caractère « / ».",
@@ -293,47 +271,40 @@ const translationCatalog = {
     errorFileRemove: "Impossible de supprimer le fichier partagé : {error}",
     errorStorageRemove: "Le lien a été retiré, mais le fichier stocké n'a pas pu être supprimé : {error}",
     appFireStore: "Application collaborative connectée à Firestore !",
-    slackExported: "Résumé exporté !",
+    slackUnavailable: "L'envoi Slack est différé et n'est pas encore configuré.",
     refreshed: "Actualisé.",
     daysNames: joursSemaineFr,
   },
   en: {
     appTitle: "Study Group", badgeWeb: "Web Development",
-    authTitle: "Sign in to my portal",
-    authDescription: "Sign in with the email address approved for your profile.",
-    authEmailLabel: "Email address",
-    authEmailPlaceholder: "you@example.com",
-    authSendLink: "Email me a sign-in link",
-    authLinkSent: "Link sent. Check your inbox to complete sign-in.",
-    authCompleteLink: "Confirm your email address to complete sign-in.",
-    authPendingApproval: "This email is not linked to a profile yet. Ask an admin to approve it.",
-    authGenericError: "Unable to sign in: {error}",
-    authSignOut: "Sign out",
-    authSignedInAs: "Signed in: {name}",
-    authProfileName: "My display name",
-    authAdminPanel: "Profile administration",
-    authAdminEmailSetup: "Administrator emails must be configured in Firebase, not from this screen.",
-    authAdminProfile: "Profile to link",
-    authNewStudentName: "New student's full name",
-    authNewStudentEmail: "Verified personal email",
-    authCreateStudent: "Create and approve",
-    authAssignEmail: "Verified profile email",
-    authSaveEmail: "Approve this email",
-    authNameRequired: "Enter a name.",
-    authEmailRequired: "Enter a valid email address.",
-    authEmailAlreadyAssigned: "That email address is already linked to another profile.",
-    authNameDuplicate: "That name is already in use.",
-    authAdminAllowlist: "Link an email address to a profile",
-    authAllowlistEmail: "Email to approve",
-    authAllowlistSave: "Approve this email",
-    authAllowlistSaved: "Email approved for this profile.",
-    authSelectOwnProfile: "My profile",
-    authNoProfile: "Profile unavailable",
-    authAccessDenied: "You are not enrolled in this slot.", badgeWeb: "Web Development",
+    profileSelectorLabel: "Select a profile",
+    chooseProfile: "Choose my profile…",
+    profileActive: "Active profile: {name}",
+    profileName: "Profile name",
+    signupButton: "New student? Sign up →",
+    signupTitle: "Student registration",
+    signupDescription: "Create your profile and select your study days and time slots.",
+    signupName: "Full name",
+    signupDays: "Study days",
+    signupSlots: "Time slots",
+    signupSecurityNote: "This registration does not verify identity. Anyone with access to the app can select profiles.",
+    signupSubmit: "Create my profile",
+    signupSuccess: "Profile created. You can now join the selected classes.",
+    signupUnavailable: "Profiles are still loading. Please try again in a few seconds.",
+    signupReservedName: "That name is reserved for an administrator profile.",
+    signupError: "Unable to create the profile: {error}",
+    adminProfileTitle: "Profile administration",
+    newStudentName: "New student's full name",
+    createStudentProfile: "Create profile",
+    chooseProfileBeforeEdit: "Choose your profile before editing your availability.",
+    errorFirestoreListen: "Unable to load data: {error}",
+    nameRequired: "Enter a name.",
+    nameDuplicate: "That name is already in use.",
+    badgeWeb: "Web Development",
     badgeLive: "Live study rooms ⚡",
     headerDesc: "Automatic grouping with <code class=\"bg-slate-100 text-emerald-700 px-1.5 py-0.5 rounded font-mono\">class CreneauEtude</code> • Supervisor: <strong class=\"text-slate-700\">Saloumeh (Admin)</strong>",
     quickEntry: "＋ Quick entry", jsClass: "&lt;/&gt; JS Class",
-    exportSlack: "📤 Export to Slack", refreshTitle: "Refresh",
+    exportSlack: "📤 Slack (setup required)", refreshTitle: "Refresh",
     tabClasses: "1. Study classes", tabMembers: "2. Members ({count})",
     tabMatrix: "3. Weekly matrix", tabArchives: "<span>📚</span> 4. Archives",
     bannerTitle: "⚡ Study rooms, meeting places and goals",
@@ -422,7 +393,7 @@ const translationCatalog = {
     archiveNotFound: "This archived session could not be found.",
     allowPopups: "Allow pop-up windows to print the session summary as a PDF.",
     availabilitySaved: "Availability updated!",
-    studentAdded: "Profile created and email approved. The student can sign in to set their availability.",
+    studentAdded: "Profile created and selected. Set its availability now.",
     studentNameRequired: "Enter the new student's name.",
     studentAlreadyExists: "A student with that name already exists.",
     studentNameSlash: "The name cannot contain the character “/”.",
@@ -450,7 +421,7 @@ const translationCatalog = {
     errorFileRemove: "Unable to remove the shared file: {error}",
     errorStorageRemove: "The link was removed, but the stored file could not be deleted: {error}",
     appFireStore: "Collaborative app connected to Firestore!",
-    slackExported: "Summary exported!",
+    slackUnavailable: "Slack delivery is deferred and is not configured yet.",
     refreshed: "Refreshed.",
     daysNames: joursSemaineEn,
   },
@@ -460,18 +431,19 @@ Object.assign(i18n.fr, translationCatalog.fr);
 Object.assign(i18n.en, translationCatalog.en);
 
 const staticTextTargets = {
-  "txt-auth-title": "authTitle",
-  "txt-auth-description": "authDescription",
-  "txt-auth-email-label": "authEmailLabel",
-  "btn-auth-send-link": "authSendLink",
-  "btn-auth-sign-out": "authSignOut",
+  "txt-current-profile-label": "profileSelectorLabel",
+  "btn-self-register": "signupButton",
+  "txt-signup-title": "signupTitle",
+  "txt-signup-description": "signupDescription",
+  "txt-signup-name-label": "signupName",
+  "txt-signup-days-label": "signupDays",
+  "txt-signup-slots-label": "signupSlots",
+  "txt-signup-security-note": "signupSecurityNote",
+  "btn-signup-submit": "signupSubmit",
   "txt-room-profile-label": "roomProfile",
-  "txt-admin-panel-title": "authAdminPanel",
-  "txt-admin-profile-label": "authAdminProfile",
-  "btn-admin-allow-email": "authSaveEmail",
-  "txt-new-student-name-label": "authNewStudentName",
-  "txt-new-student-email-label": "authNewStudentEmail",
-  "btn-admin-create-student": "authCreateStudent",
+  "txt-admin-panel-title": "adminProfileTitle",
+  "txt-new-student-name-label": "newStudentName",
+  "btn-admin-create-student": "createStudentProfile",
   "txt-app-title": "appTitle", "txt-badge-web": "badgeWeb",
   "txt-badge-live": "badgeLive", "txt-header-desc": "headerDesc",
   "btn-slack-input": "quickEntry", "btn-js-class": "jsClass",
@@ -497,18 +469,15 @@ const staticTextTargets = {
   "txt-files-title": "filesTitle", "txt-file-link-hint": "fileLinkHint",
   "txt-session-end": "sessionEnd", "txt-session-end-desc": "sessionEndDesc",
   "btn-export-session-pdf": "exportPdf", "btn-archive-session": "archiveSession",
-  "txt-modal-title": "modalTitle", "txt-modal-profile": "authProfileName",
+  "txt-modal-title": "modalTitle", "txt-modal-profile": "profileName",
   "txt-modal-days": "days", "txt-modal-slots": "hours",
   "txt-add-student-title": "addStudentTitle", "txt-add-student-help": "newStudentHelp",
   "btn-add-student": "addStudent", "btn-modal-cancel": "cancel",
   "btn-modal-save": "save", "txt-footer": "footer",
 };
 const placeholderTargets = {
-  "auth-email": "authEmailPlaceholder",
-  "profile-name-input": "authProfileName",
-  "admin-email-input": "authAssignEmail",
-  "new-student-name": "authNewStudentName",
-  "new-student-email": "authNewStudentEmail",
+  "signup-name": "signupName",
+  "profile-name-input": "profileName",
   "room-location-input": "roomLocationPlaceholder",
   "room-instructions": "roomInstructionsPlaceholder",
   "new-objective-input": "newObjectivePlaceholder",
@@ -529,6 +498,7 @@ let currentLang = savedLanguage === "en" ? "en" : "fr";
 let currentTab = 1;
 let currentDayFilter = "All";
 let donneesMembres = [];
+let profilesLoaded = false;
 let roomsData = {};
 let archivesList = [];
 
@@ -538,7 +508,13 @@ const ENERGY_RESET_DELAY_MS = 2 * 60 * 1000;
 const BREAK_START_WARNING_MS = 10 * 1000;
 const BREAK_DURATION_MS = 15 * 60 * 1000;
 const BREAK_RESUME_WARNING_MS = 10 * 1000;
-let currentAuthUser = null;
+const DEFAULT_ADMIN_NAMES = new Set([
+  "salomé",
+  "saloumeh",
+  "thierry (vous)",
+  "thierry beugre",
+  "peter giubernea",
+]);
 let currentProfileId = "";
 let currentProfile = null;
 let currentUserName = "";
@@ -567,235 +543,54 @@ document.addEventListener("DOMContentLoaded", () => {
 function initApp() {
   applyStaticTranslations();
   updateLanguageButtonStyles();
-  document.getElementById("auth-email").value =
-    sessionStorage.getItem("study-group-email-for-signin") || "";
-  document.getElementById("auth-form").addEventListener("submit", handleAuthFormSubmit);
-  if (isSignInWithEmailLink(auth, window.location.href)) {
-    document.getElementById("auth-status").textContent =
-      translate("authCompleteLink");
-    document.getElementById("btn-auth-send-link").textContent =
-      translate("authCompleteLink");
-  }
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      void activateAuthenticatedUser(user);
-    } else {
-      clearAuthenticatedState();
-    }
-  });
+  currentProfileId = localStorage.getItem("study-group-profile-id") || "";
+  refreshCurrentProfileOptions();
+  document.getElementById("current-profile-select").addEventListener(
+    "change",
+    (event) => selectCurrentProfile(event.currentTarget.value),
+  );
   setupModalForm();
+  startAppListeners();
 }
 
-async function handleAuthFormSubmit(event) {
-  event.preventDefault();
-  const emailInput = document.getElementById("auth-email");
-  const email = emailInput.value.trim().toLowerCase();
-  const status = document.getElementById("auth-status");
-  status.textContent = "";
-  try {
-    if (isSignInWithEmailLink(auth, window.location.href)) {
-      await signInWithEmailLink(auth, email, window.location.href);
-      sessionStorage.removeItem("study-group-email-for-signin");
-      window.history.replaceState({}, document.title, window.location.pathname);
-      return;
-    }
-
-    await sendSignInLinkToEmail(auth, email, {
-      url: `${window.location.origin}${window.location.pathname}`,
-      handleCodeInApp: true,
-    });
-    sessionStorage.setItem("study-group-email-for-signin", email);
-    status.textContent = translate("authLinkSent");
-  } catch (error) {
-    status.textContent = translate("authGenericError", { error: error.message });
-  }
-}
-
-async function activateAuthenticatedUser(user) {
-  currentAuthUser = user;
-  document.getElementById("app-shell").classList.add("hidden");
-  document.getElementById("auth-gate").classList.remove("hidden");
-  if (!user.emailVerified || !user.email) {
-    document.getElementById("auth-status").textContent =
-      translate("authPendingApproval");
-    await signOut(auth);
-    return;
-  }
-
-  const email = user.email.trim().toLowerCase();
-  try {
-    const allowlistSnapshot = await getDoc(
-      doc(db, "student_email_allowlist", email),
-    );
-    if (!allowlistSnapshot.exists()) {
-      document.getElementById("auth-status").textContent =
-        translate("authPendingApproval");
-      await signOut(auth);
-      return;
-    }
-    const profileId = allowlistSnapshot.data().profileId;
-    const bindingRef = doc(db, "user_bindings", user.uid);
-    const bindingSnapshot = await getDoc(bindingRef);
-    if (
-      bindingSnapshot.exists() &&
-      bindingSnapshot.data().profileId !== profileId
-    ) {
-      throw new Error("Cette identité est déjà liée à un autre profil.");
-    }
-    if (!bindingSnapshot.exists()) {
-      await setDoc(bindingRef, { email, profileId, isAdmin: false });
-    }
-
-    const profileSnapshot = await getDoc(doc(db, "etudiants", profileId));
-    if (!profileSnapshot.exists()) {
-      throw new Error("Le profil associé à cette adresse est introuvable.");
-    }
-    currentProfileId = profileId;
-    currentProfile = { ...profileSnapshot.data(), profileId };
-    currentUserName = currentProfile.nom;
-    currentIsAdmin =
-      bindingSnapshot.exists() && bindingSnapshot.data().isAdmin === true;
-    document.getElementById("current-user-label").textContent =
-      translate("authSignedInAs", { name: currentUserName });
-    document.getElementById("auth-gate").classList.add("hidden");
-    document.getElementById("app-shell").classList.remove("hidden");
-    startAuthenticatedListeners();
-    renderApp();
-  } catch (error) {
-    document.getElementById("auth-status").textContent =
-      translate("authGenericError", { error: error.message });
-    await signOut(auth);
-  }
-}
-
-function clearAuthenticatedState() {
-  if (activeRoomId) closeStudyRoom();
+function startAppListeners() {
   unsubscribeHandlers.forEach((unsubscribe) => unsubscribe());
   roomUnsubscribeHandlers.forEach((unsubscribe) => unsubscribe());
   archiveUnsubscribeHandlers.forEach((unsubscribe) => unsubscribe());
-  unsubscribeHandlers = [];
-  roomUnsubscribeHandlers = [];
-  archiveUnsubscribeHandlers = [];
-  currentAuthUser = null;
-  currentProfileId = "";
-  currentProfile = null;
-  currentUserName = "";
-  currentIsAdmin = false;
-  document.getElementById("admin-email-input").value = "";
-  document.getElementById("new-student-email").value = "";
-  donneesMembres = [];
-  roomsData = {};
-  archivesList = [];
-  document.getElementById("app-shell").classList.add("hidden");
-  document.getElementById("auth-gate").classList.remove("hidden");
-}
-
-function startAuthenticatedListeners() {
-  unsubscribeHandlers.forEach((unsubscribe) => unsubscribe());
-  archiveUnsubscribeHandlers.forEach((unsubscribe) => unsubscribe());
-  unsubscribeHandlers = [];
-  archiveUnsubscribeHandlers = [];
-  const bindingRef = doc(db, "user_bindings", currentAuthUser.uid);
-  const allowlistRef = doc(
-    db,
-    "student_email_allowlist",
-    currentAuthUser.email.trim().toLowerCase(),
-  );
-  unsubscribeHandlers.push(
+  unsubscribeHandlers = [
     onSnapshot(
-      bindingRef,
+      collection(db, "etudiants"),
       (snapshot) => {
-        if (
-          !snapshot.exists() ||
-          snapshot.data().profileId !== currentProfileId ||
-          snapshot.data().email !== currentAuthUser.email.trim().toLowerCase()
-        ) {
-          void signOut(auth);
-          return;
-        }
-        const isAdminNow = snapshot.data().isAdmin === true;
-        if (isAdminNow !== currentIsAdmin) {
-          currentIsAdmin = isAdminNow;
-          syncRoomListeners();
-          syncArchiveListeners();
-          renderApp();
-        }
+        donneesMembres = snapshot.docs.map((memberSnapshot) => ({
+          ...memberSnapshot.data(),
+          profileId: memberSnapshot.id,
+        }));
+        profilesLoaded = true;
+        currentProfile =
+          donneesMembres.find((member) => member.profileId === currentProfileId) ||
+          null;
+        currentUserName = currentProfile
+          ? canonicalizeDisplayName(currentProfile.nom)
+          : "";
+        currentIsAdmin = isDefaultAdminProfile(currentProfile);
+        refreshCurrentProfileOptions();
+        applyStaticTranslations();
+        renderApp();
+        if (activeRoomId) renderStudyRoomContent();
       },
-      () => {
-        void signOut(auth);
-      },
+      (error) => alert(translate("errorFirestoreListen", { error: error.message })),
     ),
-  );
-  unsubscribeHandlers.push(
-    onSnapshot(
-      allowlistRef,
-      (snapshot) => {
-        if (
-          !snapshot.exists() ||
-          snapshot.data().profileId !== currentProfileId
-        ) {
-          void signOut(auth);
-        }
-      },
-      () => {
-        void signOut(auth);
-      },
-    ),
-  );
-  unsubscribeHandlers.push(
-    onSnapshot(collection(db, "etudiants"), (snapshot) => {
-      donneesMembres = snapshot.docs.map((memberSnapshot) => ({
-        ...memberSnapshot.data(),
-        profileId: memberSnapshot.id,
-      }));
-      currentProfile =
-        donneesMembres.find((member) => member.profileId === currentProfileId) ||
-        currentProfile;
-      if (currentProfile) {
-        currentUserName = currentProfile.nom;
-        document.getElementById("current-user-label").textContent =
-          translate("authSignedInAs", { name: currentUserName });
-      }
-      if (currentIsAdmin) {
-        void normalizeDefaultAdminProfiles().catch((error) =>
-          alert(translate("errorStudentSave", { error: error.message })),
-        );
-      }
-      syncRoomListeners();
-      syncArchiveListeners();
-      refreshStudentSelectOptions();
-      if (
-        activeRoomMeta &&
-        !isEnrolledInSlot(activeRoomMeta.jour, activeRoomMeta.slotId)
-      ) {
-        closeStudyRoom();
-      }
-      renderApp();
-    }),
-  );
+  ];
+  syncRoomListeners();
+  syncArchiveListeners();
 }
 
 function syncRoomListeners() {
   roomUnsubscribeHandlers.forEach((unsubscribe) => unsubscribe());
-  roomUnsubscribeHandlers = [];
-  roomsData = {};
-  const roomIds = currentIsAdmin
-    ? null
-    : (currentProfile?.jours || []).flatMap((day) =>
-        (currentProfile?.heures || []).map((slotId) => `${day}_slot_${slotId}`),
-      );
-  const receiveRoom = (roomId, snapshot) => {
-    if (snapshot.exists()) {
-      roomsData[roomId] = canonicalizeRoomNames(snapshot.data());
-    } else {
-      delete roomsData[roomId];
-    }
-    if (activeRoomId) renderStudyRoomContent();
-    renderApp();
-  };
-  if (roomIds === null) {
-    roomUnsubscribeHandlers.push(
-      onSnapshot(collection(db, "study_rooms"), (snapshot) => {
+  roomUnsubscribeHandlers = [
+    onSnapshot(
+      collection(db, "study_rooms"),
+      (snapshot) => {
         roomsData = {};
         snapshot.forEach((roomSnapshot) => {
           roomsData[roomSnapshot.id] = canonicalizeRoomNames(
@@ -804,70 +599,69 @@ function syncRoomListeners() {
         });
         if (activeRoomId) renderStudyRoomContent();
         renderApp();
-      }),
-    );
-  } else {
-    roomIds.forEach((roomId) => {
-      roomUnsubscribeHandlers.push(
-        onSnapshot(doc(db, "study_rooms", roomId), (snapshot) =>
-          receiveRoom(roomId, snapshot),
-        ),
-      );
-    });
-  }
+      },
+      (error) => alert(translate("errorFirestoreListen", { error: error.message })),
+    ),
+  ];
 }
 
 function syncArchiveListeners() {
   archiveUnsubscribeHandlers.forEach((unsubscribe) => unsubscribe());
-  archiveUnsubscribeHandlers = [];
-  const archivesByRoom = new Map();
-  const updateArchives = () => {
-    archivesList = [...archivesByRoom.values()]
-      .flat()
-      .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-    if (currentTab === 4) renderArchivesTab();
-  };
-  if (currentIsAdmin) {
-    archiveUnsubscribeHandlers.push(
-      onSnapshot(collection(db, "sessions_archives"), (snapshot) => {
-        archivesByRoom.set(
-          "all",
-          snapshot.docs.map((archiveSnapshot) => ({
+  archiveUnsubscribeHandlers = [
+    onSnapshot(
+      collection(db, "sessions_archives"),
+      (snapshot) => {
+        archivesList = snapshot.docs
+          .map((archiveSnapshot) => ({
             ...archiveSnapshot.data(),
             id: archiveSnapshot.id,
             ...canonicalizeArchiveNames(archiveSnapshot.data()),
-          })),
-        );
-        updateArchives();
-      }),
-    );
-    return;
-  }
-  (currentProfile?.jours || []).forEach((day) => {
-    (currentProfile?.heures || []).forEach((slotId) => {
-      const roomKey = `${day}_slot_${slotId}`;
-      const archiveQuery = query(
-        collection(db, "sessions_archives"),
-        where("jour", "==", day),
-        where("slotId", "==", slotId),
-      );
-      archiveUnsubscribeHandlers.push(
-        onSnapshot(archiveQuery, (snapshot) => {
-          archivesByRoom.set(
-            roomKey,
-            snapshot.docs.map((archiveSnapshot) => ({
-              ...archiveSnapshot.data(),
-              id: archiveSnapshot.id,
-              ...canonicalizeArchiveNames(archiveSnapshot.data()),
-            })),
-          );
-          updateArchives();
-        }),
-      );
-    });
-  });
-  updateArchives();
+          }))
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        if (currentTab === 4) renderArchivesTab();
+      },
+      (error) => alert(translate("errorFirestoreListen", { error: error.message })),
+    ),
+  ];
 }
+
+function refreshCurrentProfileOptions() {
+  const select = document.getElementById("current-profile-select");
+  if (!select) return;
+  const options = [new Option(translate("chooseProfile"), "")];
+  sortMembersByName(donneesMembres).forEach((member) => {
+    options.push(
+      new Option(canonicalizeDisplayName(member.nom), member.profileId),
+    );
+  });
+  select.replaceChildren(...options);
+  select.value = donneesMembres.some(
+    (member) => member.profileId === currentProfileId,
+  )
+    ? currentProfileId
+    : "";
+}
+
+function selectCurrentProfile(profileId) {
+  if (activeRoomId) closeStudyRoom();
+  currentProfileId = profileId;
+  currentProfile =
+    donneesMembres.find((member) => member.profileId === profileId) || null;
+  currentUserName = currentProfile
+    ? canonicalizeDisplayName(currentProfile.nom)
+    : "";
+  currentIsAdmin = isDefaultAdminProfile(currentProfile);
+  if (currentProfileId) {
+    localStorage.setItem("study-group-profile-id", currentProfileId);
+  } else {
+    localStorage.removeItem("study-group-profile-id");
+  }
+  refreshCurrentProfileOptions();
+  applyStaticTranslations();
+  renderApp();
+}
+
+window.selectCurrentProfile = selectCurrentProfile;
 
 function canonicalizeDisplayName(name) {
   if (name === "Salomé") return "Saloumeh";
@@ -945,43 +739,6 @@ function getRoomLeaderProfileId(room, role = "leader") {
   );
 }
 
-let defaultAdminsNormalized = false;
-let defaultAdminsNormalizationInFlight = false;
-async function normalizeDefaultAdminProfiles() {
-  if (
-    defaultAdminsNormalized ||
-    defaultAdminsNormalizationInFlight ||
-    !currentIsAdmin
-  ) return;
-  const defaultAdmins = new Map([
-    ["salomé", "Saloumeh"],
-    ["saloumeh", "Saloumeh"],
-    ["thierry (vous)", "Thierry Beugre"],
-    ["thierry beugre", "Thierry Beugre"],
-    ["peter giubernea", "Peter Giubernea"],
-  ]);
-  const updates = donneesMembres
-    .filter((member) => {
-      const desiredName = defaultAdmins.get(member.nom.toLocaleLowerCase("fr"));
-      return desiredName && (member.nom !== desiredName || member.role !== "admin");
-    })
-    .map((member) => {
-      const nom = defaultAdmins.get(member.nom.toLocaleLowerCase("fr"));
-      return setDoc(
-        doc(db, "etudiants", member.profileId),
-        { nom, role: "admin" },
-        { merge: true },
-      );
-    });
-  defaultAdminsNormalizationInFlight = true;
-  try {
-    await Promise.all(updates);
-    defaultAdminsNormalized = true;
-  } finally {
-    defaultAdminsNormalizationInFlight = false;
-  }
-}
-
 function sortMembersByName(members) {
   return [...members].sort((a, b) =>
     a.nom.localeCompare(b.nom, currentLang, { sensitivity: "base" }),
@@ -1026,12 +783,17 @@ function applyStaticTranslations() {
   document.getElementById("btn-refresh").title = translate("refreshTitle");
   document.getElementById("current-user-label").textContent =
     currentUserName
-      ? translate("authSignedInAs", { name: currentUserName })
+      ? translate("profileActive", { name: currentUserName })
       : "";
+  document
+    .getElementById("current-profile-select")
+    .setAttribute("aria-label", translate("profileSelectorLabel"));
   document.title = `${translate("appTitle")} — #study-group`;
   document.documentElement.lang = currentLang;
   document
-    .querySelectorAll("#modal-days-grid [data-day-name]")
+    .querySelectorAll(
+      "#modal-days-grid [data-day-name], #signup-days-grid [data-day-name]",
+    )
     .forEach((label) => {
       const dayIndex = joursSemaineFr.indexOf(label.dataset.dayName);
       label.textContent = i18n[currentLang].daysNames[dayIndex];
@@ -1054,6 +816,7 @@ window.changeLang = function (lang) {
   currentLang = lang;
   localStorage.setItem("study-group-language", lang);
   updateLanguageButtonStyles();
+  refreshCurrentProfileOptions();
   applyStaticTranslations();
   renderApp();
   if (activeRoomId) renderStudyRoomContent();
@@ -1109,19 +872,10 @@ window.setDayFilter = function (day) {
 function getStudentCountForSlot(day, slotId) {
   return donneesMembres.filter(
     (member) =>
-      member.role !== "admin" &&
+      !isDefaultAdminProfile(member) &&
       (member.jours || []).includes(day) &&
       (member.heures || []).includes(slotId),
   ).length;
-}
-
-function isEnrolledInSlot(day, slotId) {
-  return Boolean(
-    currentIsAdmin ||
-      (currentProfile &&
-        (currentProfile.jours || []).includes(day) &&
-        (currentProfile.heures || []).includes(slotId)),
-  );
 }
 
 function renderClassesTab() {
@@ -1159,7 +913,7 @@ function renderClassesTab() {
       const membresDuCreneau = sortMembersByName(
         donneesMembres.filter(
           (m) =>
-            m.role !== "admin" &&
+            !isDefaultAdminProfile(m) &&
             (m.jours || []).includes(jourFr) &&
             (m.heures || []).includes(h.id),
         ),
@@ -1174,7 +928,6 @@ function renderClassesTab() {
           studentCount > 0 && studentCount === maxStudentCountForDay;
         const roomId = `${jourFr}_slot_${h.id}`;
         const roomInfo = roomsData[roomId];
-        const canOpenRoom = isEnrolledInSlot(jourFr, h.id);
         const roomLeaderName = roomInfo ? getRoomLeaderName(roomInfo) : "";
         const leaderName = roomLeaderName
           ? `👑 ${escapeHtml(roomLeaderName)}`
@@ -1191,7 +944,7 @@ function renderClassesTab() {
                                 <span class="font-bold uppercase tracking-wider ${isMajority ? "text-emerald-200" : "text-blue-600"}">${t.slotWord} #${h.id} : ${slotLabel}${isMajority ? ` <span class="ml-1 rounded-full bg-amber-300 px-2 py-0.5 text-[10px] text-slate-900">${t.majorityLabel}</span>` : ""}</span>
                                 <div class="text-[11px] mt-0.5 ${isMajority ? "text-emerald-100" : "text-slate-500"}">${leaderName} • ${locationText} • 🎯 ${objCount} obj. • 👥 ${studentCount} ${t.studentsWord}</div>
                             </div>
-                            <button ${canOpenRoom ? "" : "disabled"} title="${canOpenRoom ? "" : translate("authAccessDenied")}" onclick="openStudyRoom('${jourFr}', ${h.id})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition shadow-xs flex items-center gap-1.5 ${canOpenRoom ? (isMajority ? "bg-amber-400 hover:bg-amber-300 text-slate-950" : "bg-slate-900 hover:bg-slate-800 text-white") : "bg-slate-300 text-slate-600 cursor-not-allowed"}">${canOpenRoom ? t.openRoomBtn : `🔒 ${t.openRoomBtn}`}</button>
+                            <button onclick="openStudyRoom('${jourFr}', ${h.id})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition shadow-xs flex items-center gap-1.5 ${isMajority ? "bg-amber-400 hover:bg-amber-300 text-slate-950" : "bg-slate-900 hover:bg-slate-800 text-white"}">${t.openRoomBtn}</button>
                         </div>
                         <div class="flex flex-wrap gap-1.5 pt-1">
                 `;
@@ -1199,10 +952,10 @@ function renderClassesTab() {
           let badgeStyle = isMajority
             ? "bg-emerald-900/80 text-white border-emerald-600"
             : "bg-white text-slate-700 border-slate-200";
-          if (m.role === "admin")
+          if (isDefaultAdminProfile(m))
             badgeStyle =
               "bg-purple-100 text-purple-700 border-purple-200 font-bold";
-          dayHtml += `<span class="text-xs px-2.5 py-1 rounded-full border ${badgeStyle}">${escapeHtml(m.nom)}${m.role === "admin" ? t.adminSuffix : ""}</span>`;
+          dayHtml += `<span class="text-xs px-2.5 py-1 rounded-full border ${badgeStyle}">${escapeHtml(m.nom)}${isDefaultAdminProfile(m) ? t.adminSuffix : ""}</span>`;
         });
         dayHtml += `</div></div>`;
       }
@@ -1220,10 +973,6 @@ function renderClassesTab() {
 window.openStudyRoom = async function (jourFr, slotId) {
   const horaireObj = horaires.find((h) => h.id === slotId);
   if (!horaireObj) return;
-  if (!isEnrolledInSlot(jourFr, slotId)) {
-    alert(translate("authAccessDenied"));
-    return;
-  }
   const slotLabel =
     currentLang === "fr" ? horaireObj.labelFr : horaireObj.labelEn;
   const jourDisplay =
@@ -1231,15 +980,21 @@ window.openStudyRoom = async function (jourFr, slotId) {
   const membresDuCreneau = sortMembersByName(
     donneesMembres.filter(
       (m) =>
-        m.role !== "admin" &&
+        !isDefaultAdminProfile(m) &&
         (m.jours || []).includes(jourFr) &&
         (m.heures || []).includes(slotId),
     ),
   );
   const etudiantsDuCreneau = membresDuCreneau.map((m) => m.nom);
+  const studentNames = [
+    ...new Set([
+      ...etudiantsDuCreneau,
+      ...(currentProfile && !currentIsAdmin ? [currentUserName] : []),
+    ]),
+  ];
   const roomParticipants = currentIsAdmin
-    ? [...etudiantsDuCreneau, currentUserName]
-    : etudiantsDuCreneau;
+    ? [...studentNames, currentUserName]
+    : studentNames;
 
   const roomId = `${jourFr}_slot_${slotId}`;
   const roomRef = doc(db, "study_rooms", roomId);
@@ -1276,7 +1031,7 @@ window.openStudyRoom = async function (jourFr, slotId) {
     slotId: slotId,
     horaireLabel: slotLabel,
     participants: roomParticipants,
-    studentNames: etudiantsDuCreneau,
+    studentNames,
   };
 
   document.getElementById("room-title").textContent =
@@ -1361,7 +1116,7 @@ function renderRoomControls() {
   activeRoomMeta.participants.forEach((name) => {
     const member = donneesMembres.find((item) => item.nom === name);
     leaderSelect.add(new Option(
-      `${name}${member?.role === "admin" ? t.adminSuffix : ""}`,
+      `${name}${isDefaultAdminProfile(member) ? t.adminSuffix : ""}`,
       name,
     ));
   });
@@ -2698,7 +2453,7 @@ function renderMatrixTab() {
     html += `<tr class="border-b"><td class="p-2 font-bold">${escapeHtml(m.nom)}</td>`;
     joursSemaineFr.forEach(
       (j) =>
-        (html += `<td class="p-2 text-center">${m.jours.includes(j) || m.role === "admin" ? "✅" : "—"}</td>`),
+        (html += `<td class="p-2 text-center">${m.jours.includes(j) || isDefaultAdminProfile(m) ? "✅" : "—"}</td>`),
     );
     html += `</tr>`;
   });
@@ -2706,17 +2461,17 @@ function renderMatrixTab() {
 }
 
 function setupModalForm() {
-  const daysGrid = document.getElementById("modal-days-grid");
-  daysGrid.innerHTML = "";
-  joursSemaineFr.forEach((day, index) => {
-    daysGrid.innerHTML += `<label class="flex items-center gap-2 p-2 bg-slate-50 rounded-xl border"><input type="checkbox" name="modal-jours" value="${day}" class="rounded text-emerald-600"><span data-day-name="${day}">${i18n[currentLang].daysNames[index]}</span></label>`;
-  });
-
-  const slotsGrid = document.getElementById("modal-slots-grid");
-  slotsGrid.innerHTML = "";
-  horaires.forEach(
-    (h) =>
-      (slotsGrid.innerHTML += `<label class="flex items-center gap-2 p-2 bg-slate-50 rounded-xl border"><input type="checkbox" name="modal-heures" value="${h.id}" class="rounded text-emerald-600"><span>#${h.id} (${h.labelFr})</span></label>`),
+  renderAvailabilityInputs(
+    "modal-days-grid",
+    "modal-slots-grid",
+    "modal-jours",
+    "modal-heures",
+  );
+  renderAvailabilityInputs(
+    "signup-days-grid",
+    "signup-slots-grid",
+    "signup-jours",
+    "signup-heures",
   );
 
   document.getElementById("student-form").onsubmit = async (e) => {
@@ -2724,7 +2479,7 @@ function setupModalForm() {
     if (!currentProfile) return;
     const name = document.getElementById("profile-name-input").value.trim();
     if (!name) {
-      alert(translate("authNameRequired"));
+      alert(translate("nameRequired"));
       return;
     }
     if (name.includes("/")) {
@@ -2740,7 +2495,7 @@ function setupModalForm() {
           }) === 0,
       )
     ) {
-      alert(translate("authNameDuplicate"));
+      alert(translate("nameDuplicate"));
       return;
     }
     const joursChoisis = Array.from(
@@ -2752,6 +2507,7 @@ function setupModalForm() {
     const updatedMember = {
       ...currentProfile,
       nom: name,
+      role: currentIsAdmin ? "admin" : currentProfile.role,
       jours: joursChoisis,
       heures: heuresChoisies,
     };
@@ -2788,23 +2544,156 @@ function setupModalForm() {
       return;
     }
     currentProfile = { ...updatedMember, profileId: currentProfileId };
+    donneesMembres = donneesMembres.map((member) =>
+      member.profileId === currentProfileId ? currentProfile : member,
+    );
     currentUserName = name;
-    document.getElementById("current-user-label").textContent =
-      translate("authSignedInAs", { name });
+    refreshCurrentProfileOptions();
+    applyStaticTranslations();
     if (
       activeRoomMeta &&
-      !isEnrolledInSlot(activeRoomMeta.jour, activeRoomMeta.slotId)
+      !currentIsAdmin &&
+      (!(currentProfile.jours || []).includes(activeRoomMeta.jour) ||
+        !(currentProfile.heures || []).includes(activeRoomMeta.slotId))
     ) {
       closeStudyRoom();
     }
-    syncRoomListeners();
     toggleEditModal();
     renderApp();
     alert(translate("availabilitySaved"));
   };
 
-  refreshStudentSelectOptions();
+  document.getElementById("signup-form").onsubmit = async (e) => {
+    e.preventDefault();
+    if (!profilesLoaded) {
+      alert(translate("signupUnavailable"));
+      return;
+    }
+
+    const nameInput = document.getElementById("signup-name");
+    const name = nameInput.value.trim();
+    if (!name) {
+      alert(translate("nameRequired"));
+      nameInput.focus();
+      return;
+    }
+    if (name.includes("/")) {
+      alert(translate("studentNameSlash"));
+      nameInput.focus();
+      return;
+    }
+    if (
+      DEFAULT_ADMIN_NAMES.has(
+        canonicalizeDisplayName(name).toLocaleLowerCase("fr"),
+      )
+    ) {
+      alert(translate("signupReservedName"));
+      nameInput.focus();
+      return;
+    }
+    if (
+      donneesMembres.some(
+        (member) =>
+          member.nom.trim().localeCompare(name, currentLang, {
+            sensitivity: "base",
+          }) === 0,
+      )
+    ) {
+      alert(translate("nameDuplicate"));
+      nameInput.focus();
+      return;
+    }
+
+    const joursChoisis = Array.from(
+      document.querySelectorAll('input[name="signup-jours"]:checked'),
+    ).map((checkbox) => checkbox.value);
+    const heuresChoisies = Array.from(
+      document.querySelectorAll('input[name="signup-heures"]:checked'),
+    ).map((checkbox) => Number(checkbox.value));
+    if (joursChoisis.length === 0) {
+      alert(translate("noDaysSelected"));
+      return;
+    }
+    if (heuresChoisies.length === 0) {
+      alert(translate("noSlotsSelected"));
+      return;
+    }
+
+    const submitButton = document.getElementById("btn-signup-submit");
+    submitButton.disabled = true;
+    let newProfile;
+    try {
+      const profileRef = await addDoc(collection(db, "etudiants"), {
+        nom: name,
+        role: "etudiant",
+        jours: joursChoisis,
+        heures: heuresChoisies,
+      });
+      newProfile = {
+        profileId: profileRef.id,
+        nom: name,
+        role: "etudiant",
+        jours: joursChoisis,
+        heures: heuresChoisies,
+      };
+    } catch (error) {
+      alert(translate("signupError", { error: error.message }));
+      return;
+    } finally {
+      submitButton.disabled = false;
+    }
+
+    if (
+      !donneesMembres.some(
+        (member) => member.profileId === newProfile.profileId,
+      )
+    ) {
+      donneesMembres = [...donneesMembres, newProfile];
+    }
+    document.getElementById("signup-form").reset();
+    selectCurrentProfile(newProfile.profileId);
+    toggleSignupModal();
+    alert(translate("signupSuccess"));
+  };
 }
+
+function renderAvailabilityInputs(
+  daysGridId,
+  slotsGridId,
+  dayInputName,
+  slotInputName,
+) {
+  const daysGrid = document.getElementById(daysGridId);
+  daysGrid.innerHTML = joursSemaineFr
+    .map(
+      (day, index) =>
+        `<label class="flex items-center gap-2 p-2 bg-slate-50 rounded-xl border"><input type="checkbox" name="${dayInputName}" value="${day}" class="rounded text-emerald-600"><span data-day-name="${day}">${i18n[currentLang].daysNames[index]}</span></label>`,
+    )
+    .join("");
+
+  const slotsGrid = document.getElementById(slotsGridId);
+  slotsGrid.innerHTML = horaires
+    .map(
+      (slot) =>
+        `<label class="flex items-center gap-2 p-2 bg-slate-50 rounded-xl border"><input type="checkbox" name="${slotInputName}" value="${slot.id}" class="rounded text-emerald-600"><span>#${slot.id} (${currentLang === "fr" ? slot.labelFr : slot.labelEn})</span></label>`,
+    )
+    .join("");
+}
+
+function toggleSignupModal() {
+  if (!profilesLoaded) {
+    alert(translate("signupUnavailable"));
+    return;
+  }
+  const modal = document.getElementById("signup-modal");
+  modal.classList.toggle("hidden");
+  modal.classList.toggle("flex");
+  if (!modal.classList.contains("hidden")) {
+    document.getElementById("signup-name").focus();
+  }
+}
+
+window.toggleSignupModal = toggleSignupModal;
 
 function populateOwnProfileForm() {
   if (!currentProfile) return;
@@ -2827,54 +2716,26 @@ function populateOwnProfileForm() {
     );
 }
 
-function refreshStudentSelectOptions(selectedProfileId) {
-  const select = document.getElementById("admin-profile-select");
-  if (!select) return;
-  const preferredProfileId = selectedProfileId ?? select.value;
-  select.replaceChildren(
-    ...sortMembersByName(
-      donneesMembres.filter((member) => !isDefaultAdminProfile(member)),
-    ).map(
-      (member) => new Option(member.nom, member.profileId),
-    ),
-  );
-  if (
-    donneesMembres.some(
-      (member) => member.profileId === preferredProfileId,
-    )
-  ) {
-    select.value = preferredProfileId;
-  }
-}
-
 function isDefaultAdminProfile(member) {
-  const defaultAdminNames = [
-    "salomé",
-    "saloumeh",
-    "thierry (vous)",
-    "thierry beugre",
-    "peter giubernea",
-  ];
+  if (!member) return false;
   return (
     member.role === "admin" ||
-    defaultAdminNames.includes(member.nom.toLocaleLowerCase("fr"))
+    DEFAULT_ADMIN_NAMES.has(member.nom.toLocaleLowerCase("fr"))
   );
 }
 
 window.addStudent = async function () {
   if (!currentIsAdmin) return;
   const nameInput = document.getElementById("new-student-name");
-  const emailInput = document.getElementById("new-student-email");
   const name = nameInput.value.trim();
-  const email = emailInput.value.trim().toLowerCase();
   if (!name) {
-    alert(translate("authNameRequired"));
+    alert(translate("nameRequired"));
     nameInput.focus();
     return;
   }
-  if (!email || email.includes("/") || !emailInput.validity.valid) {
-    alert(translate("authEmailRequired"));
-    emailInput.focus();
+  if (name.includes("/")) {
+    alert(translate("studentNameSlash"));
+    nameInput.focus();
     return;
   }
   if (
@@ -2885,117 +2746,51 @@ window.addStudent = async function () {
         }) === 0,
     )
   ) {
-    alert(translate("authNameDuplicate"));
+    alert(translate("nameDuplicate"));
     return;
   }
 
-  const profileRef = doc(collection(db, "etudiants"));
-  const emailRef = doc(db, "student_email_allowlist", email);
+  let newProfile;
   try {
-    const existingApproval = await getDoc(emailRef);
-    if (
-      existingApproval.exists() &&
-      existingApproval.data().profileId !== profileRef.id
-    ) {
-      alert(translate("authEmailAlreadyAssigned"));
-      return;
-    }
-  } catch (error) {
-    alert(translate("errorStudentSave", { error: error.message }));
-    return;
-  }
-  const batch = writeBatch(db);
-  batch.set(profileRef, {
-    nom: name,
-    role: "etudiant",
-    jours: [],
-    heures: [],
-  });
-  batch.set(emailRef, { email, profileId: profileRef.id });
-  try {
-    await batch.commit();
+    const profileRef = await addDoc(collection(db, "etudiants"), {
+      nom: name,
+      role: "etudiant",
+      jours: [],
+      heures: [],
+    });
+    newProfile = {
+      profileId: profileRef.id,
+      nom: name,
+      role: "etudiant",
+      jours: [],
+      heures: [],
+    };
   } catch (error) {
     alert(translate("errorStudentSave", { error: error.message }));
     return;
   }
   nameInput.value = "";
-  emailInput.value = "";
+  if (
+    !donneesMembres.some(
+      (member) => member.profileId === newProfile.profileId,
+    )
+  ) {
+    donneesMembres = [...donneesMembres, newProfile];
+  }
+  selectCurrentProfile(newProfile.profileId);
+  populateOwnProfileForm();
   renderApp();
   alert(translate("studentAdded"));
 };
 
-window.authorizeStudentEmail = async function () {
-  if (!currentIsAdmin) return;
-  const profileId = document.getElementById("admin-profile-select").value;
-  const emailInput = document.getElementById("admin-email-input");
-  const email = emailInput.value.trim().toLowerCase();
-  if (!email || email.includes("/") || !emailInput.validity.valid) {
-    alert(translate("authEmailRequired"));
-    emailInput.focus();
-    return;
-  }
-  if (!donneesMembres.some((member) => member.profileId === profileId)) return;
-  try {
-    const emailRef = doc(db, "student_email_allowlist", email);
-    const existingApproval = await getDoc(emailRef);
-    if (
-      existingApproval.exists() &&
-      existingApproval.data().profileId !== profileId
-    ) {
-      alert(translate("authEmailAlreadyAssigned"));
-      return;
-    }
-    if (isDefaultAdminProfile(donneesMembres.find((member) => member.profileId === profileId))) {
-      alert(translate("authAdminEmailSetup"));
-      return;
-    }
-    const priorApprovals = await getDocs(
-      query(
-        collection(db, "student_email_allowlist"),
-        where("profileId", "==", profileId),
-      ),
-    );
-    const batch = writeBatch(db);
-    const oldEmails = priorApprovals.docs
-      .filter((approval) => approval.id !== email)
-      .map((approval) => approval.data().email);
-    priorApprovals.docs.forEach((approval) => {
-      if (approval.id !== email) batch.delete(approval.ref);
-    });
-    for (const oldEmail of oldEmails) {
-      const oldBindings = await getDocs(
-        query(
-          collection(db, "user_bindings"),
-          where("email", "==", oldEmail),
-        ),
-      );
-      oldBindings.docs.forEach((binding) => batch.delete(binding.ref));
-    }
-    batch.set(emailRef, {
-      email,
-      profileId,
-    });
-    await batch.commit();
-  } catch (error) {
-    alert(translate("errorStudentSave", { error: error.message }));
-    return;
-  }
-  emailInput.value = "";
-  alert(translate("authAllowlistSaved"));
-};
-
 window.toggleEditModal = function () {
+  if (!currentProfile) {
+    alert(translate("chooseProfileBeforeEdit"));
+    return;
+  }
   populateOwnProfileForm();
   document.getElementById("edit-modal").classList.toggle("hidden");
   document.getElementById("edit-modal").classList.toggle("flex");
-};
-window.logout = async function () {
-  try {
-    await signOut(auth);
-  } catch (error) {
-    document.getElementById("auth-status").textContent =
-      translate("authGenericError", { error: error.message });
-  }
 };
 window.openModal = function () {
   toggleEditModal();
@@ -3004,7 +2799,7 @@ window.inspectClasses = function () {
   alert(translate("appFireStore"));
 };
 window.exportSlack = function () {
-  alert(translate("slackExported"));
+  alert(translate("slackUnavailable"));
 };
 window.resetData = function () {
   renderApp();

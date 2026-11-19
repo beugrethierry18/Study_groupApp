@@ -138,13 +138,28 @@ const translationCatalog = {
   fr: {
     appTitle: "Groupe d'étude",
     authTitle: "Accéder à mon portail",
-    authDescription: "Connectez-vous avec l’adresse email approuvée pour votre profil.",
+    authDescription: "Saisissez votre email pour recevoir un lien sécurisé. Les nouveaux étudiants créent leur profil après vérification.",
     authEmailLabel: "Adresse email",
     authEmailPlaceholder: "vous@exemple.com",
     authSendLink: "Recevoir un lien de connexion",
     authLinkSent: "Lien envoyé. Consultez votre boîte de réception pour terminer la connexion.",
     authCompleteLink: "Confirmez votre adresse email pour terminer la connexion.",
-    authPendingApproval: "Cette adresse n’est pas encore associée à un profil. Demandez à un admin de l’approuver.",
+    authPendingApproval: "Cette adresse n’est pas encore associée à un profil. Créez votre profil ci-dessous.",
+    authVerificationRequired: "Vérifiez votre adresse email avant de créer un profil.",
+    authSignupTitle: "Créer mon profil étudiant",
+    authSignupDescription: "Votre adresse a été vérifiée. Complétez votre profil pour accéder aux classes.",
+    authSignupEmail: "Adresse email vérifiée",
+    authSignupName: "Nom affiché",
+    authSignupDays: "Jours disponibles",
+    authSignupSlots: "Créneaux disponibles",
+    authSignupSubmit: "Créer mon profil",
+    authSignupSignOut: "Se déconnecter",
+    authSignupNeedsDay: "Sélectionnez au moins un jour d'étude.",
+    authSignupNeedsSlot: "Sélectionnez au moins un créneau horaire.",
+    authSignupSuccess: "Profil créé. Bienvenue dans le groupe !",
+    authSignupDuplicateName: "Ce nom est déjà utilisé. Choisissez un autre nom.",
+    authSignupAlreadyRegistered: "Ce compte est déjà inscrit. Déconnectez-vous puis contactez un administrateur.",
+    authSignupUnavailable: "L'inscription autonome n'est pas encore configurée sur le serveur.",
     authGenericError: "Connexion impossible : {error}",
     authSignOut: "Se déconnecter",
     authSignedInAs: "Connecté : {name}",
@@ -172,7 +187,19 @@ const translationCatalog = {
     badgeLive: "Salles en direct ⚡",
     headerDesc: "Regroupement automatique via <code class=\"bg-slate-100 text-emerald-700 px-1.5 py-0.5 rounded font-mono\">class CreneauEtude</code> • Superviseuse : <strong class=\"text-slate-700\">Saloumeh (Admin)</strong>",
     quickEntry: "＋ Saisie rapide", jsClass: "&lt;/&gt; Classe JS",
-    exportSlack: "📤 Exporter Slack", refreshTitle: "Actualiser",
+    exportSlack: "📤 Slack à la clôture", refreshTitle: "Actualiser",
+    slackAutoInfo: "Le récapitulatif sera envoyé dans le canal Slack lorsque vous clôturerez la séance.",
+    slackPending: "Envoi du récapitulatif Slack en attente.",
+    slackSent: "✅ Récapitulatif envoyé dans Slack.",
+    slackFailed: "L'envoi vers Slack a échoué.",
+    slackRetry: "Réessayer l'envoi Slack",
+    slackSending: "Envoi vers Slack…",
+    slackSendFailed: "La séance est archivée, mais Slack n'a pas reçu le récapitulatif : {error}",
+    slackNotConfigured: "L'envoi Slack n'est pas encore configuré sur le serveur.",
+    slackAlreadySending: "Un envoi Slack est déjà en cours. Réessayez dans quelques minutes.",
+    slackNotAllowed: "Seul le chef, le sous-chef ou un administrateur peut envoyer ce récapitulatif.",
+    slackArchiveMissing: "La séance archivée ou sa classe est introuvable.",
+    slackGenericError: "Le service Slack n'a pas pu envoyer le récapitulatif.",
     tabClasses: "1. Classes d'étude", tabMembers: "2. Membres ({count})",
     tabMatrix: "3. Matrice hebdomadaire", tabArchives: "<span>📚</span> 4. Archives",
     bannerTitle: "⚡ Salles d'étude, lieux de rencontre et objectifs",
@@ -300,13 +327,28 @@ const translationCatalog = {
   en: {
     appTitle: "Study Group", badgeWeb: "Web Development",
     authTitle: "Sign in to my portal",
-    authDescription: "Sign in with the email address approved for your profile.",
+    authDescription: "Enter your email to receive a secure link. New students create a profile after verification.",
     authEmailLabel: "Email address",
     authEmailPlaceholder: "you@example.com",
     authSendLink: "Email me a sign-in link",
     authLinkSent: "Link sent. Check your inbox to complete sign-in.",
     authCompleteLink: "Confirm your email address to complete sign-in.",
-    authPendingApproval: "This email is not linked to a profile yet. Ask an admin to approve it.",
+    authPendingApproval: "This email is not linked to a profile yet. Create your profile below.",
+    authVerificationRequired: "Verify your email address before creating a profile.",
+    authSignupTitle: "Create my student profile",
+    authSignupDescription: "Your email has been verified. Complete your profile to access the classes.",
+    authSignupEmail: "Verified email address",
+    authSignupName: "Display name",
+    authSignupDays: "Available days",
+    authSignupSlots: "Available time slots",
+    authSignupSubmit: "Create my profile",
+    authSignupSignOut: "Sign out",
+    authSignupNeedsDay: "Select at least one study day.",
+    authSignupNeedsSlot: "Select at least one time slot.",
+    authSignupSuccess: "Profile created. Welcome to the group!",
+    authSignupDuplicateName: "That name is already in use. Choose another name.",
+    authSignupAlreadyRegistered: "This account is already registered. Sign out and contact an administrator.",
+    authSignupUnavailable: "Self-registration is not configured on the server yet.",
     authGenericError: "Unable to sign in: {error}",
     authSignOut: "Sign out",
     authSignedInAs: "Signed in: {name}",
@@ -333,7 +375,19 @@ const translationCatalog = {
     badgeLive: "Live study rooms ⚡",
     headerDesc: "Automatic grouping with <code class=\"bg-slate-100 text-emerald-700 px-1.5 py-0.5 rounded font-mono\">class CreneauEtude</code> • Supervisor: <strong class=\"text-slate-700\">Saloumeh (Admin)</strong>",
     quickEntry: "＋ Quick entry", jsClass: "&lt;/&gt; JS Class",
-    exportSlack: "📤 Export to Slack", refreshTitle: "Refresh",
+    exportSlack: "📤 Slack at session end", refreshTitle: "Refresh",
+    slackAutoInfo: "The recap will be posted to the Slack channel when you finish the session.",
+    slackPending: "Slack recap delivery is pending.",
+    slackSent: "✅ Recap sent to Slack.",
+    slackFailed: "Slack delivery failed.",
+    slackRetry: "Retry Slack delivery",
+    slackSending: "Sending to Slack…",
+    slackSendFailed: "The session is archived, but Slack did not receive the recap: {error}",
+    slackNotConfigured: "Slack delivery is not configured on the server yet.",
+    slackAlreadySending: "A Slack delivery is already in progress. Try again in a few minutes.",
+    slackNotAllowed: "Only the leader, assistant leader, or an administrator can send this recap.",
+    slackArchiveMissing: "The archived session or its class could not be found.",
+    slackGenericError: "The Slack service could not send the recap.",
     tabClasses: "1. Study classes", tabMembers: "2. Members ({count})",
     tabMatrix: "3. Weekly matrix", tabArchives: "<span>📚</span> 4. Archives",
     bannerTitle: "⚡ Study rooms, meeting places and goals",
@@ -465,6 +519,14 @@ const staticTextTargets = {
   "txt-auth-email-label": "authEmailLabel",
   "btn-auth-send-link": "authSendLink",
   "btn-auth-sign-out": "authSignOut",
+  "txt-signup-title": "authSignupTitle",
+  "txt-signup-description": "authSignupDescription",
+  "txt-signup-email-label": "authSignupEmail",
+  "txt-signup-name-label": "authSignupName",
+  "txt-signup-days": "authSignupDays",
+  "txt-signup-slots": "authSignupSlots",
+  "btn-signup-submit": "authSignupSubmit",
+  "btn-signup-sign-out": "authSignupSignOut",
   "txt-room-profile-label": "roomProfile",
   "txt-admin-panel-title": "authAdminPanel",
   "txt-admin-profile-label": "authAdminProfile",
@@ -505,6 +567,7 @@ const staticTextTargets = {
 };
 const placeholderTargets = {
   "auth-email": "authEmailPlaceholder",
+  "signup-name": "authSignupName",
   "profile-name-input": "authProfileName",
   "admin-email-input": "authAssignEmail",
   "new-student-name": "authNewStudentName",
@@ -534,6 +597,7 @@ let archivesList = [];
 
 let activeRoomId = null;
 let activeRoomMeta = null;
+let archiveInFlight = false;
 const ENERGY_RESET_DELAY_MS = 2 * 60 * 1000;
 const BREAK_START_WARNING_MS = 10 * 1000;
 const BREAK_DURATION_MS = 15 * 60 * 1000;
@@ -570,6 +634,9 @@ function initApp() {
   document.getElementById("auth-email").value =
     sessionStorage.getItem("study-group-email-for-signin") || "";
   document.getElementById("auth-form").addEventListener("submit", handleAuthFormSubmit);
+  document
+    .getElementById("self-signup-form")
+    .addEventListener("submit", handleSelfSignupSubmit);
   if (isSignInWithEmailLink(auth, window.location.href)) {
     document.getElementById("auth-status").textContent =
       translate("authCompleteLink");
@@ -611,26 +678,111 @@ async function handleAuthFormSubmit(event) {
   }
 }
 
+function showSelfSignupForm(user) {
+  const form = document.getElementById("self-signup-form");
+  document.getElementById("auth-form").classList.add("hidden");
+  form.classList.remove("hidden");
+  document.getElementById("signup-email").value = user.email || "";
+  document.getElementById("signup-status").textContent =
+    translate("authPendingApproval");
+}
+
+function hideSelfSignupForm() {
+  document.getElementById("self-signup-form").classList.add("hidden");
+  document.getElementById("auth-form").classList.remove("hidden");
+}
+
+async function handleSelfSignupSubmit(event) {
+  event.preventDefault();
+  const user = currentAuthUser;
+  const status = document.getElementById("signup-status");
+  const submitButton = document.getElementById("btn-signup-submit");
+  if (!user || !user.emailVerified || !user.email) {
+    status.textContent = translate("authVerificationRequired");
+    return;
+  }
+
+  const name = document.getElementById("signup-name").value.trim();
+  if (name.length < 2 || name.includes("/")) {
+    status.textContent = translate(
+      name.includes("/")
+        ? "studentNameSlash"
+        : "authNameRequired",
+    );
+    return;
+  }
+  const jours = Array.from(
+    document.querySelectorAll('input[name="signup-jours"]:checked'),
+  ).map((input) => input.value);
+  const heures = Array.from(
+    document.querySelectorAll('input[name="signup-heures"]:checked'),
+  ).map((input) => Number(input.value));
+  if (jours.length === 0) {
+    status.textContent = translate("authSignupNeedsDay");
+    return;
+  }
+  if (heures.length === 0) {
+    status.textContent = translate("authSignupNeedsSlot");
+    return;
+  }
+
+  submitButton.disabled = true;
+  status.textContent = "";
+  try {
+    const response = await fetch("/api/self-signup", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${await user.getIdToken()}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ name, jours, heures }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const signupErrorKeys = {
+        name_already_in_use: "authSignupDuplicateName",
+        account_already_registered: "authSignupAlreadyRegistered",
+        signup_service_not_configured: "authSignupUnavailable",
+      };
+      if (signupErrorKeys[result.error]) {
+        status.textContent = translate(signupErrorKeys[result.error]);
+        return;
+      }
+      throw new Error(result.error || `HTTP ${response.status}`);
+    }
+    hideSelfSignupForm();
+    await activateAuthenticatedUser(user);
+    if (!document.getElementById("app-shell").classList.contains("hidden")) {
+      alert(translate("authSignupSuccess"));
+    }
+  } catch (error) {
+    status.textContent = translate("authGenericError", {
+      error: error.message,
+    });
+  } finally {
+    submitButton.disabled = false;
+  }
+}
+
 async function activateAuthenticatedUser(user) {
   currentAuthUser = user;
   document.getElementById("app-shell").classList.add("hidden");
   document.getElementById("auth-gate").classList.remove("hidden");
   if (!user.emailVerified || !user.email) {
     document.getElementById("auth-status").textContent =
-      translate("authPendingApproval");
+      translate("authVerificationRequired");
     await signOut(auth);
     return;
   }
 
+  hideSelfSignupForm();
   const email = user.email.trim().toLowerCase();
   try {
     const allowlistSnapshot = await getDoc(
       doc(db, "student_email_allowlist", email),
     );
     if (!allowlistSnapshot.exists()) {
-      document.getElementById("auth-status").textContent =
-        translate("authPendingApproval");
-      await signOut(auth);
+      showSelfSignupForm(user);
       return;
     }
     const profileId = allowlistSnapshot.data().profileId;
@@ -688,6 +840,7 @@ function clearAuthenticatedState() {
   archivesList = [];
   document.getElementById("app-shell").classList.add("hidden");
   document.getElementById("auth-gate").classList.remove("hidden");
+  hideSelfSignupForm();
 }
 
 function startAuthenticatedListeners() {
@@ -1039,14 +1192,22 @@ function applyStaticTranslations() {
 }
 
 function updateLanguageButtonStyles() {
-  document.getElementById("btn-fr").className =
-    currentLang === "fr"
-      ? "px-3 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-100 transition"
-      : "px-3 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white transition";
-  document.getElementById("btn-en").className =
-    currentLang === "en"
-      ? "px-3 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-100 transition"
-      : "px-3 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white transition";
+  const activeClass =
+    "px-3 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-100 transition";
+  const inactiveClass =
+    "px-3 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white transition";
+  [
+    ["btn-fr", "fr"],
+    ["auth-btn-fr", "fr"],
+    ["btn-en", "en"],
+    ["auth-btn-en", "en"],
+  ].forEach(([id, language]) => {
+    const button = document.getElementById(id);
+    if (button) {
+      button.className =
+        currentLang === language ? activeClass : inactiveClass;
+    }
+  });
 }
 
 window.changeLang = function (lang) {
@@ -1055,6 +1216,7 @@ window.changeLang = function (lang) {
   localStorage.setItem("study-group-language", lang);
   updateLanguageButtonStyles();
   applyStaticTranslations();
+  populateSignupAvailabilityChoices();
   renderApp();
   if (activeRoomId) renderStudyRoomContent();
 };
@@ -2449,7 +2611,14 @@ function updateTimerDisplay() {
 }
 
 window.finishAndArchiveSession = async function () {
-  if (!activeRoomId || !roomsData[activeRoomId] || !isRoomManager()) return;
+  if (
+    archiveInFlight ||
+    !activeRoomId ||
+    !roomsData[activeRoomId] ||
+    !isRoomManager()
+  ) {
+    return;
+  }
   const room = roomsData[activeRoomId];
   const objectives = room.objectives || [];
   if (objectives.length === 0) {
@@ -2457,47 +2626,103 @@ window.finishAndArchiveSession = async function () {
     return;
   }
 
-  const validatedObjectives = objectives.filter((o) => o.validated);
-  const autoGlobalSummary = buildSessionSummary(
-    room,
-    validatedObjectives.length,
-    objectives.length,
-  );
-
-  const archiveEntry = {
-    roomId: activeRoomId,
-    jour: room.jour,
-    slotId: room.slotId,
-    horaireLabel: room.horaireLabel,
-    leader: getRoomLeaderName(room) || "—",
-    location: room.location || "—",
-    participants: activeRoomMeta?.participants || [],
-    objectives: objectives,
-    validatedCount: validatedObjectives.length,
-    totalCount: objectives.length,
-    autoGlobalSummary,
-    files: room.files || [],
-    concerns: room.concerns || [],
-    dateStr: new Date().toLocaleDateString(currentLang === "fr" ? "fr-FR" : "en-US", {
-      day: "2-digit",
-      month: "long",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }),
-    timestamp: Date.now(),
-  };
-
+  archiveInFlight = true;
+  const archiveButton = document.getElementById("btn-archive-session");
+  archiveButton.disabled = true;
   try {
-    await addDoc(collection(db, "sessions_archives"), archiveEntry);
-  } catch (error) {
-    alert(translate("errorArchive", { error: error.message }));
-    return;
+    const validatedObjectives = objectives.filter((o) => o.validated);
+    const autoGlobalSummary = buildSessionSummary(
+      room,
+      validatedObjectives.length,
+      objectives.length,
+    );
+    const archiveEntry = {
+      roomId: activeRoomId,
+      jour: room.jour,
+      slotId: room.slotId,
+      horaireLabel: room.horaireLabel,
+      leader: getRoomLeaderName(room) || "—",
+      location: room.location || "—",
+      participants: activeRoomMeta?.participants || [],
+      objectives,
+      validatedCount: validatedObjectives.length,
+      totalCount: objectives.length,
+      autoGlobalSummary,
+      files: room.files || [],
+      concerns: room.concerns || [],
+      slackStatus: "pending",
+      language: currentLang,
+      dateStr: new Date().toLocaleDateString(
+        currentLang === "fr" ? "fr-FR" : "en-US",
+        {
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        },
+      ),
+      timestamp: Date.now(),
+    };
+
+    let archiveRef;
+    try {
+      archiveRef = await addDoc(collection(db, "sessions_archives"), archiveEntry);
+    } catch (error) {
+      alert(translate("errorArchive", { error: error.message }));
+      return;
+    }
+
+    let archiveNotice = translate("archiveSuccess");
+    try {
+      await sendArchiveRecapToSlack(archiveRef.id);
+      archiveNotice += `\n${translate("slackSent")}`;
+    } catch (error) {
+      archiveNotice += `\n${translate("slackSendFailed", {
+        error: localizedSlackError(error),
+      })}`;
+    }
+    alert(archiveNotice);
+    closeStudyRoom();
+    switchTab(4);
+  } finally {
+    archiveInFlight = false;
+    archiveButton.disabled = false;
   }
-  alert(translate("archiveSuccess"));
-  closeStudyRoom();
-  switchTab(4);
 };
+
+async function sendArchiveRecapToSlack(archiveId) {
+  if (!currentAuthUser) {
+    throw new Error(translate("authVerificationRequired"));
+  }
+  const response = await fetch("/api/slack-recap", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${await currentAuthUser.getIdToken()}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ archiveId }),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(result.error || `HTTP ${response.status}`);
+  }
+  return result;
+}
+
+function localizedSlackError(error) {
+  const translationKeys = {
+    unauthorized: "slackNotAllowed",
+    slack_not_configured: "slackNotConfigured",
+    delivery_in_progress: "slackAlreadySending",
+    not_authorized: "slackNotAllowed",
+    archive_not_found: "slackArchiveMissing",
+    archive_room_not_found: "slackArchiveMissing",
+    slack_delivery_failed: "slackGenericError",
+    signup_service_not_configured: "slackGenericError",
+  };
+  return translate(translationKeys[error.message] || "slackGenericError");
+}
 
 function renderArchivesTab() {
   const t = i18n[currentLang];
@@ -2538,6 +2763,38 @@ function renderArchivesTab() {
       window.exportArchivedSessionPdf(arch.id),
     );
     card.firstElementChild.append(exportButton);
+    if (arch.slackStatus === "pending" || arch.slackStatus === "failed") {
+      const slackStatus = document.createElement("p");
+      slackStatus.className = "text-xs text-amber-800";
+      slackStatus.textContent =
+        arch.slackStatus === "failed" ? t.slackFailed : t.slackPending;
+      const retryButton = document.createElement("button");
+      retryButton.className =
+        "bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs font-bold";
+      retryButton.textContent = t.slackRetry;
+      retryButton.addEventListener("click", async () => {
+        retryButton.disabled = true;
+        retryButton.textContent = t.slackSending;
+        try {
+          await sendArchiveRecapToSlack(arch.id);
+        } catch (error) {
+          alert(
+            translate("slackSendFailed", {
+              error: localizedSlackError(error),
+            }),
+          );
+        } finally {
+          retryButton.disabled = false;
+          retryButton.textContent = t.slackRetry;
+        }
+      });
+      card.firstElementChild.append(slackStatus, retryButton);
+    } else if (arch.slackStatus === "sent") {
+      const slackStatus = document.createElement("p");
+      slackStatus.className = "text-xs text-emerald-800";
+      slackStatus.textContent = t.slackSent;
+      card.firstElementChild.append(slackStatus);
+    }
     container.appendChild(card.firstElementChild);
   });
 }
@@ -2718,6 +2975,7 @@ function setupModalForm() {
     (h) =>
       (slotsGrid.innerHTML += `<label class="flex items-center gap-2 p-2 bg-slate-50 rounded-xl border"><input type="checkbox" name="modal-heures" value="${h.id}" class="rounded text-emerald-600"><span>#${h.id} (${h.labelFr})</span></label>`),
   );
+  populateSignupAvailabilityChoices();
 
   document.getElementById("student-form").onsubmit = async (e) => {
     e.preventDefault();
@@ -2804,6 +3062,39 @@ function setupModalForm() {
   };
 
   refreshStudentSelectOptions();
+}
+
+function populateSignupAvailabilityChoices() {
+  const daysGrid = document.getElementById("signup-days-grid");
+  const slotsGrid = document.getElementById("signup-slots-grid");
+  if (!daysGrid || !slotsGrid) return;
+  const selectedDays = new Set(
+    Array.from(daysGrid.querySelectorAll('input[name="signup-jours"]:checked'))
+      .map((input) => input.value),
+  );
+  const selectedSlots = new Set(
+    Array.from(
+      slotsGrid.querySelectorAll('input[name="signup-heures"]:checked'),
+    ).map((input) => input.value),
+  );
+  daysGrid.innerHTML = joursSemaineFr
+    .map(
+      (day, index) =>
+        `<label class="flex items-center gap-2 p-2 bg-slate-50 rounded-xl border"><input type="checkbox" name="signup-jours" value="${day}" class="rounded text-emerald-600"><span>${i18n[currentLang].daysNames[index]}</span></label>`,
+    )
+    .join("");
+  daysGrid
+    .querySelectorAll('input[name="signup-jours"]')
+    .forEach((input) => (input.checked = selectedDays.has(input.value)));
+  slotsGrid.innerHTML = horaires
+    .map(
+      (slot) =>
+        `<label class="flex items-center gap-2 p-2 bg-slate-50 rounded-xl border"><input type="checkbox" name="signup-heures" value="${slot.id}" class="rounded text-emerald-600"><span>#${slot.id} (${slot.labelFr})</span></label>`,
+    )
+    .join("");
+  slotsGrid
+    .querySelectorAll('input[name="signup-heures"]')
+    .forEach((input) => (input.checked = selectedSlots.has(input.value)));
 }
 
 function populateOwnProfileForm() {
@@ -3004,7 +3295,7 @@ window.inspectClasses = function () {
   alert(translate("appFireStore"));
 };
 window.exportSlack = function () {
-  alert(translate("slackExported"));
+  alert(translate("slackAutoInfo"));
 };
 window.resetData = function () {
   renderApp();

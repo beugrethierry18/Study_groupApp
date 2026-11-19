@@ -1,61 +1,77 @@
-# Authentication and access setup
+# Authentication and Slack setup
 
-The app uses Firebase email-link authentication. A verified email must be
-approved for one existing student profile before the user can enter the portal.
-The profile document ID stays stable when its display name changes.
+This branch adds verified-email self-registration and server-side Slack delivery.
+It does not deploy Firebase rules, configure Vercel secrets, or change the
+production branch.
 
-## One-time Firebase setup
+## Firebase Email Link
 
-1. In Firebase Console, enable **Authentication → Sign-in method → Email link**.
-2. Add the deployed site origin and `localhost` under **Authentication →
-   Settings → Authorized domains**. Serve the app over HTTPS (or localhost);
-   `file://` does not support email-link authentication.
-3. Review the existing Firestore and Storage rules. Deploying the included rules
-   replaces the rules currently attached to this Firebase project:
-
-   ```sh
-   firebase deploy --only firestore:rules,firestore:indexes,storage
-   ```
-
-4. Bootstrap each of the three administrators once:
-   - Have the admin request and open a sign-in link. Before approval, the app
-     will report that the email is not linked.
-   - In **Authentication → Users**, copy that account's UID.
-   - In Firestore, create
-     `student_email_allowlist/{lowercase-email}` with string fields `email`
-     (lowercase) and `profileId` (the exact document ID of the admin's profile
-     in `etudiants`).
-   - Create `user_bindings/{UID}` with `email`, `profileId`, and boolean
+1. Enable **Authentication → Sign-in method → Email link** in Firebase.
+2. Add the preview domain and `localhost` under **Authentication → Settings →
+   Authorized domains**. Serve the app over HTTPS or localhost; `file://` does
+   not support email-link authentication.
+3. The Firestore and Storage rules in this repository were not deployed during
+   this work. Have a Firebase project administrator inspect the active rules
+   and deploy the reviewed rules separately before enabling the app. This
+   branch does not change or deploy those rules.
+4. Bootstrap each initial administrator once in Firebase:
+   - Have the admin sign in with their verified email link.
+   - In **Authentication → Users**, copy the user's UID.
+   - Create `student_email_allowlist/{lowercase-email}` with `email` and the
+     existing `etudiants` document ID as `profileId`.
+   - Create `user_bindings/{UID}` with `email`, `profileId`, and
      `isAdmin: true`.
-   - The default administrator display names are **Thierry Beugre**,
-     **Saloumeh**, and **Peter Giubernea**. Existing profiles named
-     `Thierry (vous)` and `Salomé` are normalized after an admin signs in.
-     Use their existing Firestore document IDs as `profileId`.
+   - The initial administrator display names are Thierry Beugre, Saloumeh, and
+     Peter Giubernea. Use the existing profile document IDs.
 
-   The initial administrator bindings must be created in Firebase Console by a
-   project owner; the app deliberately cannot grant administrator access to
-   itself.
+After an email link is verified, a new student can create a non-admin profile
+and select available days and time slots. The server checks the verified ID
+token and creates the profile, email allowlist, account binding, and name
+reservation atomically. Duplicate display names are rejected. The endpoint
+cannot assign administrator rights. Because it uses the Firebase Admin SDK,
+the API bypasses Firestore client rules; keep its service-account key in Vercel
+server configuration only.
 
-5. After bootstrap, admins can link existing student profiles to verified
-   email addresses from **Modifier / ajouter les disponibilités → Profile
-   administration**. New students are created with an approved email there.
-   Students request their sign-in link from the portal page; they can edit only
-   their own name and availability.
+## Vercel Preview environment
 
-To revoke an account, delete both its
-`student_email_allowlist/{lowercase-email}` document and
-`user_bindings/{UID}` document. Removing only the allowlist entry does not
-revoke existing Storage access.
+The API functions require Node.js 20 or later and these **server-only**
+environment variables:
 
-## File sharing
+- `FIREBASE_SERVICE_ACCOUNT`: the JSON contents of a dedicated Firebase service
+  account key. Store it as a Vercel secret; never commit it, put it in browser
+  code, or paste it into chat.
+- `SLACK_WEBHOOK_URL`: the HTTPS Incoming Webhook URL for the shared class
+  channel. This is also a secret and must stay server-side.
 
-New uploaded files are downloaded through authenticated Storage access rather
-than bearer download URLs. Configure the Storage bucket's CORS policy to allow
-the exact deployed origin (and localhost during development), with the methods
-needed for browser uploads and downloads, or browser file operations may be
-blocked. Existing download-token URLs created by earlier versions are bearer
-links and must be revoked separately if they have already been shared.
+Configure these values for the isolated feature branch's **Preview** environment
+only while testing. Do not copy them into the Production environment until the
+branch has been reviewed and the user explicitly approves rollout. The webhook
+must be bound to the channel where classmates will receive recaps.
 
-The app cannot enable Email Link, add authorized domains, bootstrap admin UIDs,
-configure bucket CORS, or deploy Firebase rules from the static client. Those
-steps require Firebase Console or an authenticated Firebase CLI session.
+The app posts one shared-channel recap when a class leader archives a session.
+The leader, assistant leader, or an administrator can retry a failed delivery
+from the archive. This is not a private message to each student's Slack
+account; classmates need access to the configured channel. Recaps include
+names, goals, concerns, and shared file/link titles, so inform classmates before
+enabling the webhook.
+
+## Local checks
+
+Use Node.js 20+, then run:
+
+```sh
+npm install
+node --check script.js
+node --check api/self-signup.js
+node --check api/slack-recap.js
+node --check lib/firebaseAdmin.js
+```
+
+Running the API locally also requires the same environment variables. Do not
+deploy Firebase rules from this branch as part of testing.
+
+## Email quota
+
+Email-link sign-in remains subject to Firebase's email sending quota. If
+Firebase reports `auth/quota-exceeded`, wait for the quota to reset or review
+the Firebase plan and limits before inviting the class.

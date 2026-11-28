@@ -6,7 +6,7 @@ An interactive web application developed for tracking and scheduling study group
 
 * **Day & Slot Organization:** Clear visualization of study groups organized from Monday to Sunday with dynamic time slots.
 * **Real-Time Synchronization:** Powered by **Firebase Firestore** to instantly update and sync all members' availability.
-* **Administrator Role:** Salomé (Admin / Technical Lead) is automatically included and tracked across all study classes.
+* **Administrator Role:** Saloumeh (Admin / Technical Lead) is automatically included and tracked across all study classes.
 * **Bilingual Support:** Fully toggleable interface in English (🇬🇧) and French (🇫🇷).
 * **Modern Design:** Sleek UI built with Tailwind CSS, featuring dynamic status badges and clean ergonomics.
 

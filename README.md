@@ -25,7 +25,7 @@ Application web interactive développée pour le suivi et la planification des g
 
 * **Organisation par Jours et Créneaux :** Visualisation claire des groupes d'étude répartis du Lundi au Dimanche avec des sous-créneaux horaires dynamiques.
 * **Synchronisation en Temps Réel :** Connexion à **Firebase Firestore** pour mettre à jour instantanément les disponibilités de tous les membres.
-* **Rôle Administrateur :** Salomé (Admin / Technical Lead) est automatiquement intégrée et suivie à travers toutes les classes d'étude.
+* **Rôle Administrateur :** Saloumeh (Admin / Technical Lead) est automatiquement intégrée et suivie à travers toutes les classes d'étude.
 * **Support Bilingue :** Interface entièrement traductible en Français (🇫🇷) et en Anglais (🇬🇧).
 * **Design Moderne :** Interface épurée conçue avec Tailwind CSS, dotée de badges dynamiques et de boutons d'action ergonomiques.
 
